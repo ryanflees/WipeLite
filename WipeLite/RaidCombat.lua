@@ -397,7 +397,7 @@ local function hybridHeal(b,u)
                 if left==0 then break end
             end
         end
-        cue(b,"mend")
+        if left<2 then cue(b,"chainheal") end
     elseif u.id==9 and s.rejuv then
         rejuvenate(u,ally,b.tick)
         cue(b,"rejuv")

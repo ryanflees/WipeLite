@@ -72,6 +72,9 @@ cue("nature",230351,1661243,"愤怒",.3)
 cue("wrathhit",230359,1687845,"愤怒命中",.32)
 cue("natureHit",1506,7948300,"自然法术命中",.32)
 cue("restore",1482,568917,"自然治疗",.48)
+-- Use the client's distinct Chain Heal impacts for successful bounces.
+-- Spell 1064's default impact is 1432, shared with the Priest's Heal.
+cue("chainheal",305812,1965224,"治疗链",.65)
 cue("rejuv",3229,569594,"回春术",.6)
 -- Moonfire 8921 -> visual 1263 -> target kit 3293. The classic impact
 -- is 5734 (MoonFireImpact.ogg), not the quiet secondary layer 304138.
@@ -193,7 +196,7 @@ local function soundCommand(arg,choice)
             previewSound(wrath and sounds.wrathhit or sounds.hit)
         end)
     else
-        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / moon / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
+        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / moon / chainheal / mend / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
     end
 end
 
@@ -460,7 +463,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.14",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.15",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
