@@ -99,6 +99,9 @@ D.cards.gamble.fallback="Spell_Nature_AncestralGuardian"
 card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。与孤注一掷互斥。",1328544,false,1)
 D.cards.steady.fallback="Spell_Holy_GreaterBlessingOfSanctuary"
 
+-- A settings talent has no random draw, draft slot or saved pick.
+D.cards.casual={key="casual",id=0,name="休闲玩家",tip="全团伤害和最大生命值提高 30%。",texture=4226119}
+
 -- Stable offers across reloads. Only player choices and the wave need saving.
 local function draw(r,n)
     r.random=r.random*16807%2147483647

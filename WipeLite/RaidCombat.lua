@@ -186,14 +186,17 @@ local function snapshot(t,tick)
     t.n,t.injured,t.ntanks,t.vanguard=alive,hurt,tanks,front
 end
 
-function D.start(r,effect,sound)
+function D.start(r,effect,sound,casual)
     local b,s=battle,r.learned
     b.sound,b.contact,b.zone=sound,nil,r.zone
     b.scale=r.zone.scale
     -- Only outgoing damage and max HP change. Keep healing and absorbs
     -- based on unmodified spell power, including for future recruits.
-    local vitality=s.gamble and .85 or s.steady and 1.25 or 1
-    local damage=s.gamble and 1.25 or s.steady and .90 or 1
+    -- Snapshot the setting for both pulls. Toggling it never refills a live raid.
+    b.casual=casual==true
+    local casualFactor=b.casual and 1.30 or 1
+    local vitality=casualFactor*(s.gamble and .85 or s.steady and 1.25 or 1)
+    local damage=casualFactor*(s.gamble and 1.25 or s.steady and .90 or 1)
     b.damageFactor=(1+.1*(s.power or 0))*damage
     b.magicTaken=s.magicWardII and .70 or s.magicWard and .85 or 1
     b.numbers=nil

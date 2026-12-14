@@ -35,6 +35,17 @@ local memberFocus,map,zoneTitle
 local speed,paused,elapsed,paint,delay=1,false,0,0,0
 local linger=0
 local enter,refresh,update,lastHudTick
+local function casualActive()
+    if battle then return battle.casual end
+    return WipeLiteDB.settings.casual
+end
+function W.refreshRaidTalents()
+    if not run or not total then return end
+    local active=casualActive()
+    local n=active and 1 or 0
+    for _,key in ipairs(run.history) do if D.cards[key].id==0 then n=n+1 end end
+    total.label:SetText((active and iconText(D.cards.casual) or "")..L("全团天赋   × %d",n))
+end
 local function cardTip(item)
     if item.points then return L(item.tip,floor(item.points*run.zone.scale+.5)) end
     return L(item.tip)
@@ -46,6 +57,9 @@ local function tooltip(self)
     GameTooltip:SetText(L(c and c.name or "全团天赋"),unpack(c and c.color or gold))
     if c then
         GameTooltip:AddLine(iconText(c)..L(c.base).."  ·  "..L(c.tip),1,1,1,true)
+    elseif id==0 and casualActive() then
+        local item=D.cards.casual
+        GameTooltip:AddLine(iconText(item)..L(item.name).."   "..cardTip(item),1,.84,.45,true)
     end
     for _,key in ipairs(D.pool) do
         local entry=D.cards[key]
@@ -496,9 +510,7 @@ refresh=function()
     speedButton.label:SetText(L("%dx 倍速",speed))
     number:SetText(L("第 %d / 50 波",run.wave))
     progress:SetWidth(contentWidth*run.wave/50)
-    local n=0
-    for _,key in ipairs(run.history) do if D.cards[key].id==0 then n=n+1 end end
-    total.label:SetText(L("全团天赋   × %d",n))
+    W.refreshRaidTalents()
     for id=1,run.classLimit do
         local row=stats[id]
         row.title:SetText(L(D.classes[id].name).." ×"..run.count[id])
@@ -528,7 +540,7 @@ enter=function()
     end
     elapsed,paint,delay,paused=0,0,0,false
     linger=0
-    battle=run.phase=="battle" and D.start(run,not folded and D.impact or nil,W.raidSound) or nil
+    battle=run.phase=="battle" and D.start(run,not folded and D.impact or nil,W.raidSound,WipeLiteDB.settings.casual) or nil
     for i=#run.party+1,D.raidCap do grid(i,nil,nil) end
     WipeLiteDB.run=run.save
     D.resetView(battle,folded)

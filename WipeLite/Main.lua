@@ -6,7 +6,7 @@ local midnight,navy,slate={.035,.051,.086},{.066,.101,.161},{.135,.19,.27}
 local defaultAngle=218
 local menu,landing,options,mapButton,settings
 local selector,primaryButton,newRun,confirm,startButton
-local checks,guildChecks,soundRows={},{},{}
+local checks,guildChecks,casualRows,soundRows={},{},{},{}
 local playWithVolume=C_Sound and C_Sound.PlaySound
 local place,text,image,button=ui.place,ui.text,ui.image,ui.button
 
@@ -219,6 +219,9 @@ local function applySettings()
     for _,check in ipairs(guildChecks) do
         if settings.guildAnnounce then check:Show() else check:Hide() end
     end
+    for _,row in ipairs(casualRows) do
+        if settings.casual then row.check:Show() else row.check:Hide() end
+    end
     if mapButton then
         if settings.showMinimap then
             positionButton()
@@ -293,22 +296,67 @@ local function highlightLanguage()
 end
 local function toggleRow(parent,x,y,label,onClick,width)
     width=width or 396
-    local row=place(CreateFrame("Button",nil,parent),x,y,width,50)
-    ui.panel(row,"fill",0,0,width,50,slate,"BACKGROUND")
-    ui.panel(row,"fill",2,2,width-4,46,navy,"BORDER")
-    ui.panel(row,"fill",16,12,26,26,gold,"ARTWORK",0)
-    ui.panel(row,"fill",18,14,22,22,midnight,"ARTWORK",1)
-    row.check=image(row,"check",20,16,18,18,gold,"ARTWORK",2)
-    row.label=text(row,54,0,math.min(204,width-60),50,label,cream,nil,"LEFT")
+    local row=place(CreateFrame("Button",nil,parent),x,y,width,42)
+    ui.panel(row,"fill",0,0,width,42,slate,"BACKGROUND")
+    ui.panel(row,"fill",2,2,width-4,38,navy,"BORDER")
+    ui.panel(row,"fill",16,8,26,26,gold,"ARTWORK",0)
+    ui.panel(row,"fill",18,10,22,22,midnight,"ARTWORK",1)
+    row.check=image(row,"check",20,12,18,18,gold,"ARTWORK",2)
+    row.label=text(row,54,0,math.min(204,width-60),42,label,cream,nil,"LEFT")
     row:SetScript("OnClick",onClick)
     return row
 end
+local function setCasual(enabled)
+    for _,row in ipairs(casualRows) do row.prompt:Hide() end
+    settings.casual=enabled
+    applySettings()
+    W.refreshRaidTalents()
+end
+local function makeCasualControl(parent,x,y)
+    local item=W.raid.cards.casual
+    local prompt=CreateFrame("Frame",nil,parent)
+    prompt:SetPoint("TOPLEFT",0,0)
+    prompt:SetPoint("BOTTOMRIGHT",0,0)
+    prompt:SetFrameLevel(parent:GetFrameLevel()+10)
+    prompt:EnableMouse(true)
+    prompt:Hide()
+    parent:HookScript("OnHide",function() prompt:Hide() end)
+    local shade=prompt:CreateTexture(nil,"BACKGROUND")
+    shade:SetPoint("TOPLEFT",0,0)
+    shade:SetPoint("BOTTOMRIGHT",0,0)
+    shade:SetColorTexture(0,0,0,.72)
+    local box=place(CreateFrame("Frame",nil,prompt),x,y-28,396,224)
+    ui.panel(box,"fill",0,0,396,224,gold,"BACKGROUND")
+    ui.panel(box,"fill",2,2,392,220,navy,"BORDER")
+    place(box:CreateTexture(nil,"ARTWORK"),178,14,40,40):SetTexture(item.texture)
+    text(box,8,60,380,28,"真的要做休闲玩家吗？",gold,"GameFontNormalLarge")
+    text(box,16,91,364,34,item.tip,cream)
+    text(box,16,125,364,38,"常驻全团天赋，在下一波开始时生效。",muted,"GameFontNormalSmall")
+    button(box,38,172,154,36,"取消",function() prompt:Hide() end)
+    button(box,204,172,154,36,"确认开启",function() setCasual(true) end,"primary")
+    local row=toggleRow(parent,x,y,"我是休闲玩家",function()
+        GameTooltip:Hide()
+        if settings.casual then setCasual(false) else prompt:Show() end
+    end)
+    row.label:SetWidth(286)
+    row.prompt=prompt
+    place(row:CreateTexture(nil,"ARTWORK"),352,7,28,28):SetTexture(item.texture)
+    row:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:SetText(L(item.name),unpack(gold))
+        GameTooltip:AddLine(L(item.tip),1,1,1,true)
+        GameTooltip:AddLine(L("常驻全团天赋，在下一波开始时生效。"),muted[1],muted[2],muted[3],true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    casualRows[#casualRows+1]=row
+end
 local function makeSoundControls(parent,x,y)
     local row=toggleRow(parent,x,y,"战斗音效",function() setSoundEnabled(not settings.raidSound) end)
-    row.preview=button(row,266,8,116,34,"试听",function() previewSound(sounds.cast) end)
+    row.preview=button(row,266,4,116,34,"试听",function() previewSound(sounds.cast) end)
     soundRows[#soundRows+1]=row
     if playWithVolume then
-        local line=place(CreateFrame("Frame",nil,parent),x,y+56,396,32)
+        local line=place(CreateFrame("Frame",nil,parent),x,y+48,396,32)
         row.volume=line
         text(line,0,0,86,32,"音量",cream,nil,"LEFT")
         row.percent=text(line,340,0,56,32,"",gold,nil,"RIGHT")
@@ -365,10 +413,10 @@ local function togglePerformance() setPerformance(not settings.performance) end
 local function makeCombatControls(parent,x,y)
     local row=toggleRow(parent,x,y,"战斗数字",toggleNumbers,194)
     row.perf=toggleRow(parent,x+202,y,"性能统计",togglePerformance,194)
-    text(parent,x,y+56,82,36,"同屏上限",cream,nil,"LEFT")
+    text(parent,x,y+48,82,36,"同屏上限",cream,nil,"LEFT")
     row.caps={}
     for i,cap in ipairs({20,40,80,0}) do
-        local b=button(parent,x+86+(i-1)*79,y+56,73,36,cap==0 and "不限" or tostring(cap),
+        local b=button(parent,x+86+(i-1)*79,y+48,73,36,cap==0 and "不限" or tostring(cap),
             function(self) setNumbers(true,self.limit) end)
         b.limit=cap
         row.caps[i]=b
@@ -379,7 +427,7 @@ end
 local function makeControls(parent,x,y)
     local row=toggleRow(parent,x,y,"显示小地图按钮",toggleButton)
     checks[#checks+1]=row.check
-    button(row,266,8,116,34,"重置位置",function()
+    button(row,266,4,116,34,"重置位置",function()
         settings.angle=defaultAngle
         positionButton()
     end)
@@ -391,16 +439,17 @@ local function makeControls(parent,x,y)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave",function() GameTooltip:Hide() end)
-    local guild=toggleRow(parent,x,y+58,"通关后向公会通报",function()
+    local guild=toggleRow(parent,x,y+48,"通关后向公会通报",function()
         settings.guildAnnounce=not settings.guildAnnounce
         applySettings()
     end)
     guild.label:SetWidth(328)
     guildChecks[#guildChecks+1]=guild.check
-    makeSoundControls(parent,x,y+116)
-    local numberY=y+(playWithVolume and 212 or 180)
+    makeCasualControl(parent,x,y+96)
+    makeSoundControls(parent,x,y+144)
+    local numberY=y+(playWithVolume and 230 or 192)
     makeCombatControls(parent,x,numberY)
-    local languageY=numberY+102
+    local languageY=numberY+90
     text(parent,x,languageY,82,36,"语言",cream,nil,"LEFT")
     -- Keep language codes readable even on clients missing a particular script.
     for i,key in ipairs({"auto","en","ko","zh"}) do
@@ -478,7 +527,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.23",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.24",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -652,6 +701,7 @@ loader:SetScript("OnEvent",function(self,event,name)
     sounds.start=openings[settings.startKit] or openings[defaultStartKit]
     settings.showMinimap=settings.showMinimap~=false
     settings.guildAnnounce=settings.guildAnnounce~=false
+    settings.casual=settings.casual==true
     settings.raidSound=settings.raidSound~=false
     settings.soundVolume=volumePercent(settings.soundVolume)
     settings.angle=(tonumber(settings.angle) or defaultAngle)%360
