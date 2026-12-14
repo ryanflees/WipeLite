@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ko.md">한국어</a>
 </p>
 
 <p align="center">
@@ -9,34 +9,34 @@
 <h1 align="center">One More Wipe : Lite</h1>
 
 <p align="center">
-  魔兽世界里的像素团本小游戏<br>
-  <strong>20 个地下城 · 9 个职业 · 每局 50 波</strong>
+  A pixel-art raid auto battler for World of Warcraft<br>
+  <strong>20 dungeons · 9 classes · 50 waves per run</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>下载插件 ZIP</strong></a> ·
-  <a href="#安装">安装</a> ·
-  <a href="#怎么玩">怎么玩</a> ·
-  <a href="#常用命令">常用命令</a> ·
-  <a href="https://github.com/ryanflees/WipeLite/issues">反馈问题</a>
+  <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#how-to-play">How to play</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="https://github.com/ryanflees/WipeLite/issues">Report an issue</a>
 </p>
 
-排本、坐飞机，或是等最后一个团员上线时，不妨先自己带一团。
+Waiting for a queue to pop, a flight to land, or that last raider to log in? Lead a raid of your own.
 
-在 **One More Wipe : Lite** 里，你每次只做一道三选一。队伍缺治疗，要招一名牧师，还是再招一名法师，赌下一次能抽到暴风雪？队员会自动站位、施法和战斗。关掉窗口就能暂停，回来点「继续游戏」接着打。
+In **One More Wipe : Lite**, every draft gives you three choices. Do you recruit a Priest to keep your tanks alive, or take another Mage and hope Blizzard comes up in the next draft? Your raiders handle positioning, casting, and combat. Close the window to pause, then choose **继续游戏** (Continue) when you're ready to jump back in.
 
-这是 *One More Wipe* 的魔兽世界插件版。战斗全部发生在插件窗口内，不会控制你的魔兽角色。
+This is the World of Warcraft add-on edition of *One More Wipe*. All battles happen inside the add-on window. Your WoW character stays under your control.
 
-## 安装
+## Installation
 
-**当前版本 v0.5.1** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+**Version v0.5.1** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified. **The in-game interface is in Simplified Chinese.** This guide includes the Chinese labels you'll see in the menus.
 
-1. [下载 ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) 并解压。
-2. 打开 `WipeLite-main`，只把里面的 **`WipeLite` 文件夹**复制到 `_forever_/Interface/AddOns/`。
-3. 启动或重启客户端，在角色选择页的插件列表中启用 **One More Wipe : Lite**。
-4. 左键点击小地图旁的骑士按钮，或在聊天框输入 **`/wipel`**。
+1. [Download the ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) and extract it.
+2. Open `WipeLite-main` and copy only the **`WipeLite` folder** into `_forever_/Interface/AddOns/`.
+3. Start or restart WoW. On the character selection screen, open **AddOns** and enable **One More Wipe : Lite**.
+4. Left-click the knight icon next to the minimap or type **`/wipel`** in chat.
 
-安装后，`WipeLite.toc` 应当就在插件文件夹的第一层。
+Check that `WipeLite.toc` sits directly inside the add-on folder.
 
 ```text
 _forever_/
@@ -49,66 +49,66 @@ _forever_/
             └── …
 ```
 
-## 怎么玩
+## How to play
 
-从「开始新游戏」进入地下城选择页。第一次推荐 **D1 失落矿坑**。想试九职业阵容，可以直接选 **D2 霜骨墓窟**。
+Choose **开始新游戏** (New Game), select a dungeon, then click **进入副本** (Enter Dungeon). Start with **D01 失落矿坑** (The Lost Mine) for a five-class roster. To try all nine classes, go straight to **D02 霜骨墓窟** (Frostbone Crypt).
 
-| 时机 | 你来决定 |
+| When | What happens |
 | --- | --- |
-| 第 1～20 波 | 每波从三个职业中招募一人，最多 20 人。 |
-| 每通过 2 波 | 额外抽一次技能或天赋，三选一。职业技能由现有和后来入团的同职业队员共享。 |
-| 第 21～50 波 | 从三名现有队员中选一人强化。悬停卡牌会高亮对应的团队格。 |
-| 第 25 波 | 迎战带着 12 名手下的首领。 |
-| 第 50 波 | 击败最终首领和两批亲卫，完成本局。 |
+| Waves 1–20 | Choose one of three classes each wave to recruit a raider. Your raid holds up to 20 members. |
+| After every two wins | Pick one of three skills or talents before the next wave. Class upgrades apply to current and future recruits of that class. |
+| Waves 21–50 | Pick one of three existing raiders for a personal stat boost. Hover over a card to highlight that raider in the grid. |
+| Wave 25 | Face a boss accompanied by 12 enemies. |
+| Wave 50 | Defeat the final boss and two groups of reinforcements to clear the dungeon. |
 
-每波限时 90 秒。整波获胜后全团恢复，**同一波的两批敌人之间不会回血或复活**。战斗时可以暂停，或切换 1、2、4 倍速。
+You have 90 seconds per wave. The raid revives and returns to full health after each win. **There’s no automatic heal or resurrection between groups of enemies in the same wave.** Use **暂停** (Pause) and **继续** (Resume) to take a break, or cycle through 1×, 2×, and 4× combat speed with **倍速**.
 
-### 组建团队
+### Build your raid
 
-| 职责 | D1 初始职业 | D2 起新增职业 |
+| Role | Available from D01 | Added in D02 and beyond |
 | --- | --- | --- |
-| 坦克 | 战士 | 圣骑士 |
-| 治疗 | 牧师 | — |
-| 输出 | 法师、盗贼、猎人 | 术士 |
-| 治疗兼输出 | — | 萨满、德鲁伊 |
+| Tank | Warrior 战士 | Paladin 圣骑士 |
+| Healer | Priest 牧师 | — |
+| Damage | Mage 法师, Rogue 盗贼, Hunter 猎人 | Warlock 术士 |
+| Healing and damage | — | Shaman 萨满, Druid 德鲁伊 |
 
-有队员需要治疗时，萨满和德鲁伊各自有一半概率选择治疗。全团满血时，两者都会进攻。悬停右侧职业名可查看已选技能和天赋，悬停「本波剩余」可查看敌方阵容。
+When an ally needs healing, each Shaman and Druid has a 50% chance to heal instead of attacking. When everyone is at full health, both classes attack. Hover over a class name on the right to inspect its skills and talents, or hover over **本波剩余** (Enemies left) to preview the enemy lineup.
 
-### 地下城与存档
+### Dungeons and saves
 
-| 章节 | 地下城 |
+Use the dungeon numbers to match the English names below to the in-game list.
+
+| Chapter | Dungeons in menu order |
 | --- | --- |
-| 边境烽烟 | 失落矿坑、霜骨墓窟、烬火堡垒、裂隙祭坛、黑帆船坞 |
-| 荒野遗迹 | 棘冠林地、雷鸣断崖、赤砂地牢、雾港沉牢、暮藤神殿 |
-| 诸王之争 | 金誓修院、铁砧深炉、猩红回廊、风暴王庭、寒冕禁城 |
-| 长夜终局 | 毒鳞水道、残阳战垒、灰烬尖塔、永夜裂谷、沉星王座 |
+| D01–05 · 边境烽烟 | The Lost Mine, Frostbone Crypt, Ember Citadel, Altar of the Rift, Blacksail Docks |
+| D06–10 · 荒野遗迹 | Thorncrown Grove, Thundercliff, Red Sand Dungeon, Sunken Cells of Mistharbor, Duskvine Temple |
+| D11–15 · 诸王之争 | Goldsworn Abbey, Anvildeep Forge, Crimson Halls, Court of Storms, Frostcrown Keep |
+| D16–20 · 长夜终局 | Venomscale Waterways, Sunfall Bastion, Ashen Spire, Evernight Rift, Throne of the Fallen Star |
 
-每个地下城单独记录最高通过波次。**所有地下城共用一个进行中的存档**，另开一局前会提示确认。重载界面或重新登录后，未完成的战斗会从本波开头重打。
+Each dungeon tracks the highest wave you've cleared. **All dungeons share one active save.** Starting another run prompts you to confirm before replacing it. If you reload the UI or log back in during a fight, the unfinished wave restarts from the beginning.
 
-## 常用命令
+## Commands
 
-| 命令 | 功能 |
+| Command | Action |
 | --- | --- |
-| `/wipel` 或 `/wipelite` | 打开或关闭插件窗口 |
-| `/wipel settings` | 打开设置 |
-| `/wipel minimap` | 显示或隐藏小地图按钮 |
-| `/wipel sound off` | 关闭插件战斗音效 |
-| `/wipel sound on` | 恢复插件战斗音效 |
+| `/wipel` or `/wipelite` | Open or close the add-on window |
+| `/wipel settings` | Open settings |
+| `/wipel minimap` | Show or hide the minimap icon |
+| `/wipel sound off` | Mute the add-on's combat sounds |
+| `/wipel sound on` | Enable the add-on's combat sounds |
 
-遇到问题时，欢迎[提交 Issue](https://github.com/ryanflees/WipeLite/issues)。请附上客户端版本、插件版本、地下城、波次和复现步骤。截图或报错内容请先隐去个人信息。
+If something goes wrong, [open an issue](https://github.com/ryanflees/WipeLite/issues) with your client version, add-on version, dungeon, wave, and steps to reproduce the problem. Remove personal information from screenshots and error messages first.
 
-## 美术致谢 · Credits
+## Art credits
 
 **[SPUM Free · Soonsoon Pixel Unit Maker](https://github.com/soonsoon2/SPUM)**
 
-作者 [Soonsoon](https://github.com/soonsoon2) · Copyright © 2021 Soonsoon
+Created by [Soonsoon](https://github.com/soonsoon2) · Copyright © 2021 Soonsoon
 
-感谢 Soonsoon 公开 SPUM 免费版。One More Wipe : Lite 的像素角色使用原版 Free 1.02 的人物部件、装备和动画制作，部分界面图形也来自该版本。SPUM 及其原始素材的权利归原作者所有。
+Thank you to Soonsoon for making SPUM Free available. One More Wipe : Lite uses character parts, equipment, animations, and selected UI graphics from SPUM Free 1.02. The original creator retains the rights to SPUM and its source assets.
 
-Character art, animations and selected UI graphics are based on [SPUM Free by Soonsoon](https://github.com/soonsoon2/SPUM).
+## License and third-party notices
 
-## 许可与第三方声明
-
-- **代码和文档**由 Lulucat 以 [MIT 许可证](LICENSE) 发布。复制或分发时请保留版权声明和许可文本。
-- **Logo、游戏美术、角色及动画数据**有各自的权利归属，不随代码采用 MIT 许可。详见 [SPUM Free 原版许可](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) 和随插件分发的[素材与第三方声明](WipeLite/NOTICE.txt)。
-- **魔兽世界**的原生窗口、职业和技能图标、音效由客户端提供。One More Wipe : Lite 是免费的非官方社区插件，与 Blizzard Entertainment 无隶属或背书关系。请遵守[魔兽世界插件开发政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)。
+- **Code and documentation** are released by Lulucat under the [MIT License](LICENSE). Keep the copyright and license notices when copying or distributing the software.
+- **The logo, artwork, character assets, and animation data** have separate rights holders and fall outside the code license. See the [original SPUM Free terms](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) and the [asset and third-party notices](WipeLite/NOTICE.txt) included with the add-on.
+- **World of Warcraft** supplies the native window frames, class and spell icons, and sounds at runtime. One More Wipe : Lite is a free community add-on unaffiliated with and unendorsed by Blizzard Entertainment. Please follow the [WoW User Interface Add-On Development Policy](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1).
