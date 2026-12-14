@@ -378,8 +378,8 @@ refresh=function()
     if state=="victory" and run.unlocked then
         statusText:SetText(L("已解锁 D%02d",run.unlocked))
         status:Show()
-    elseif paused or state=="result" then
-        statusText:SetText(L(paused and (result and "结算已暂停" or "已暂停") or "下一波全员恢复满血"))
+    elseif paused then
+        statusText:SetText(L(result and "结算已暂停" or "已暂停"))
         status:Show()
     else status:Hide() end
     menuButton.label:SetText(L(done and "返回主菜单" or "主菜单"))

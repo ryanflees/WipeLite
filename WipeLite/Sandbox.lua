@@ -223,7 +223,11 @@ local function drawActor(i,u,t)
         return
     end
     if a.unit~=u or a.health~=u.hp then
-        fill(a.hp,colors[u.team])
+        if a.unit~=u then
+            -- Sandbox IDs 7+ are enemies, even on the player's side.
+            local hero=u.team==1 and u.id<=6 and W.raid.classes[u.id]
+            fill(a.hp,hero and hero.color or colors[u.team])
+        end
         a.hp:SetWidth(max(1,44*u.hp/u.s.hp))
         a.unit,a.health=u,u.hp
         a.body:Show()

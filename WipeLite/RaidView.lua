@@ -5,7 +5,6 @@ local floor,max,min=math.floor,math.max,math.min
 local place=ui.place
 local ink={.035,.05,.08}
 local red={.94,.28,.2}
-local blue={.32,.8,1}
 local gold={1,.72,.23}
 local actors,fx,snow={},{},{}
 local previousEnemies=0
@@ -61,7 +60,7 @@ local function actor(parent)
     f.status=graphic(f,"Effects","OVERLAY")
     f.shadow=ui.image(f,"circle",10,51,44,10,ink,"BACKGROUND",0,.7)
     f.base=bar(f,0,0,36,5,ink,"OVERLAY")
-    f.hp=bar(f,1,1,34,3,blue,"OVERLAY",1)
+    f.hp=bar(f,1,1,34,3,ink,"OVERLAY",1)
     return f
 end
 local function initActor(f,u)
@@ -71,7 +70,7 @@ local function initActor(f,u)
     place(f.shadow,32-size*.2,56-size*.05,size*.4,size*.1)
     place(f.base,31-width/2,50-size*.4,width+2,5)
     place(f.hp,32-width/2,51-size*.4,width,3)
-    f.hp:SetColorTexture(unpack(u.stat and blue or u.elite and gold or red))
+    f.hp:SetColorTexture(unpack(u.stat and D.classes[u.id].color or u.elite and gold or red))
     f.base:Hide(); f.hp:Hide()
     f.status:Hide(); f.pic:Show()
     f.mark=nil
