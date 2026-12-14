@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.29** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.30** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -93,6 +93,8 @@ After wave 10, choose **Desperate Gamble** (+25% damage, −15% max HP), **Stead
 | Damage | Mage, Rogue, Hunter | Warlock |
 | Healing and damage | — | Shaman, Druid |
 
+After drafting **Rebirth**, each Druid can revive one ally per wave at 50% maximum HP. Druids prioritize tanks, then Priests, then other allies. The second pull does not refresh Rebirth.
+
 When an ally needs healing, each Shaman and Druid has a 50% chance to heal instead of attacking. When everyone is at full health, both classes attack.
 
 Allied health bars match the class colors in the raid grid. Regular enemies have red bars and elites have gold bars. Hover over a class name on the right to inspect its skills and talents, or hover over **Enemies left** to preview the enemy lineup.
@@ -142,6 +144,7 @@ Settings lets you preview combat sounds and adjust their volume on supported cli
 | `/wipel minimap` | Show or hide the minimap icon |
 | `/wipel sound off` | Mute the add-on's combat sounds |
 | `/wipel sound on` | Enable the add-on's combat sounds |
+| `/wipel sound rebirth` | Preview Rebirth |
 | `/wipel sound wrath` | Preview the Druid’s Wrath cast and impact |
 | `/wipel sound moon` | Preview the classic Moonfire impact |
 | `/wipel sound chainheal` · `/wipel sound mend` | Preview Chain Heal and Prayer of Mending separately |

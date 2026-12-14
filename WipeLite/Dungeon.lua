@@ -97,6 +97,10 @@ local beforeWardCount=#D.pool
 card("magicWard",0,"魔法屏障 I","全团受到的魔法伤害降低 15%。",604,false)
 card("magicWardII",0,"魔法屏障 II","全团魔法减伤从 15% 提高至 30%。",11426,"magicWard")
 
+local beforeRebirthCount=#D.pool
+card("rebirth",9,"复生","每名德鲁伊每波复活一名队友，恢复 50% 生命。优先坦克、治疗。",20484)
+D.cards.rebirth.fallback="Spell_Nature_Reincarnation"
+
 -- First offered as a pair. Only the unlearned talent can later roll at random.
 local regularCount=#D.pool
 -- Berserker Rage and Shieldsworn. Use the same native icons if spell data is unavailable.
@@ -161,7 +165,8 @@ local function offer(r,phase)
         enhanceOffers(r)
     elseif phase=="draft" then
         local spells,talents={},{}
-        local count=r.wave>=r.save.wardFrom and regularCount or beforeWardCount
+        local count=r.wave<r.save.wardFrom and beforeWardCount
+            or r.wave<r.save.rebirthFrom and beforeRebirthCount or regularCount
         for j=1,count do
             local key=D.pool[j]
             local c=D.cards[key]
@@ -221,7 +226,7 @@ end
 
 function D.new(seed,missing,zoneId)
     local zone=D.zones[zoneId or 1]
-    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,wardFrom=1,pairFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
+    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,wardFrom=1,pairFrom=1,rebirthFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
         party={},count={0,0,0,0,0,0,0,0,0},learned={},history={},rolls={},bonus={}}
     offer(r,"recruit")
     return r
@@ -294,6 +299,8 @@ function D.restore(s)
     r.save.wardFrom=s.wardFrom or s.wave+1
     if s.pairFrom~=nil and not valid(s.pairFrom,s.wave+1) then return end
     r.save.pairFrom=s.pairFrom or s.wave+1
+    if s.rebirthFrom~=nil and not valid(s.rebirthFrom,s.wave+1) then return end
+    r.save.rebirthFrom=s.rebirthFrom or s.wave+1
     -- Replay the old prefix with its original offers, then switch schedules
     -- exactly once. Preserve the original pick history across future reloads.
     if s.version==1 or s.legacyWave then

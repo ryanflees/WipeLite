@@ -39,7 +39,7 @@ local function reset(u,id,hp,power,delay,tick)
     u.model=enemy and (enemy.model or id) or D.classes[id].model
     u.melee=id==1 or id==3 or id==6 or (enemy and id<=10) or u.boss
     u.shots,u.duration=0,0
-    u.enraged=false
+    u.enraged,u.rebirthUsed=false,false
     u.crit,u.ward=0,false
     -- Small, stable offsets within a tile. No per-frame random rolls.
     local k=u.index*41+id*13+u.side.sign*17+tick
@@ -92,10 +92,11 @@ local function position(t,other,now)
             local y=max(112,min(432,tile*(u.row+.75)+u.dy))
             if t.sign<0 then x=768-x end
             x=max(32,min(736,x+u.dx))
-            if u.x~=x or u.y~=y or u.start==now then
+            local entering=u.start==now and (t.sign<0 or now==0)
+            if u.x~=x or u.y~=y or entering then
                 if not u.melee then
                     u.fromX,u.fromY,u.duration=x,y,0
-                elseif u.start==now then
+                elseif entering then
                     u.fromX,u.fromY=x-t.sign*min(approach and 296 or 94,x-30,738-x),y
                     u.duration=approach and 22 or 6
                 else
@@ -340,7 +341,7 @@ local function land(b,side)
         local u=side.units[i]
         if u.shots>0 and b.sound and b.tick==u.due-D.flight+D.release then
             for j=1,u.shots do
-                if u.targets[j].hp>0 then
+                if u.targets[j].hp>0 and u.targets[j].start<=u.due-D.flight then
                     cue(b,u.releaseSound)
                     break
                 end
@@ -402,6 +403,40 @@ local function area(b,u,t,limit,amount,fx,delay,center,apply)
 end
 local function rejuvenate(u,v,now)
     v.hotSource,v.hotPower,v.hotLeft,v.hotNext=u,u.heal*.25,3,now+10
+end
+-- Only scan when a ready Druid has a charge and the raid has casualties.
+-- Team order puts both tank classes first. Prefer a Priest over other allies.
+local function rebirth(b,u)
+    local team,now=b.blue,b.tick
+    if u.rebirthUsed or b.alive==team.size then return false end
+    local v
+    for i=1,team.size do
+        local ally=team.units[i]
+        if ally.death then
+            if D.classes[ally.id].tank then v=ally; break end
+            if not v or ally.id==4 then v=ally end
+        end
+    end
+    if not v then return false end
+    u.rebirthUsed,u.special=true,true
+    -- Revive in place, retaining bonuses, cooldowns and any spent Rebirth.
+    -- Claim the target now so another Druid cannot choose it this tick.
+    v.x,v.y=D.location(v,now)
+    v.duration,v.death,v.hp=0,nil,v.maxhp*.5
+    v.stun,v.sleep,v.slow,v.slowDelay,v.lowThreat=0,0,0,0,0
+    v.dotLeft,v.hotLeft,v.dotSource,v.hotSource=0,0,nil,nil
+    v.attack,v.action=-100,now+v.delay
+    b.alive,v.stat.live=b.alive+1,v.stat.live+1
+    if v.melee then
+        team.front=team.front+1
+        position(team,b.red,now)
+    end
+    -- A new lifetime restores a faded actor and invalidates old incoming shots.
+    v.start=now
+    cue(b,"rebirth")
+    if b.effect then b.effect(u,v,4) end
+    if b.numbers then b.numbers(v,-floor(v.hp+.5),now) end
+    return true
 end
 local function hybridHeal(b,u)
     local team,s=b.blue,b.skills
@@ -567,7 +602,7 @@ local function actHero(b,u,t)
             area(b,u,t,6,p,"rain")
             cue(b,"rain")
         else shoot(b,u,v,p,3) end
-    elseif not hybridHeal(b,u) then
+    elseif not (id==9 and s.rebirth and rebirth(b,u)) and not hybridHeal(b,u) then
         if id==7 then
             local slow=s.shock and 5 or nil
             if s.chain and now>=u.a and t.n>1 then
@@ -771,10 +806,10 @@ function D.tick(b)
         elseif b.tick==b.nextPack then startPull(b) end
         return
     end
+    local blueFront,redFront=b.blue.front,b.red.front
     snapshot(b.blue,b.tick); snapshot(b.red,b.tick)
     act(b,b.blue,b.red,actHero); act(b,b.red,b.blue,actEnemy)
     land(b,b.blue); land(b,b.red)
-    local blueFront,redFront=b.blue.front,b.red.front
     settle(b,b.blue); settle(b,b.red)
     if b.alive==0 or b.tick>=900 then b.result="wipe"
     elseif b.killed==b.total then b.result="win"
@@ -795,6 +830,6 @@ function D.tick(b)
     -- front line starts a straight advance. Units can pass through each other.
     if not b.result and not b.nextPack then
         if redFront>0 and b.red.front==0 then position(b.blue,b.red,b.tick) end
-        if blueFront>0 and b.blue.front==0 then position(b.red,b.blue,b.tick) end
+        if (blueFront==0)~=(b.blue.front==0) then position(b.red,b.blue,b.tick) end
     end
 end

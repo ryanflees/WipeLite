@@ -317,7 +317,7 @@ local function effects(t)
         if a.start then
             local age=t-a.start
             if age>=4 or (a.kind==5 and age>=0) or
-                (a.target and a.target.death and a.target.death<a.start) then
+                (a.target and (a.target.start>a.start-D.flight or (a.target.death and a.target.death<a.start))) then
                 a.start=nil
                 a.missile:Hide(); a.pic:Hide()
             elseif age<0 then

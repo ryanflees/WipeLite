@@ -82,6 +82,8 @@ cue("restore",1482,568917,"自然治疗",.48)
 -- Forever 1064 -> visual 195424 -> target kit 3170. Chain Heal shares
 -- Heal's impact (and its rate limit), separate from Prayer of Mending.
 cue("chainheal",1432,569570,"治疗链",.55)
+-- Rebirth 20484 -> visual 344 -> impact kit 70 -> Resurrection.ogg.
+cue("rebirth",37,568667,"复生",.1)
 cue("rejuv",3229,569594,"回春术",.6)
 -- Moonfire 8921 -> visual 1263 -> target kit 3293. The classic impact
 -- is 5734 (MoonFireImpact.ogg), not the quiet secondary layer 304138.
@@ -103,7 +105,7 @@ cue("wall",3660,568510,"盾墙",1)
 cue("blood",3134,568003,"嗜血",.6)
 cue("backstab",355809,569059,"补刀",.45)
 cue("smite",44,569402,"神圣攻击",.35)
-local priority={block=true,whirl=true,crush=true,rally=true,rage=true}
+local priority={rebirth=true,block=true,whirl=true,crush=true,rally=true,rage=true}
 local budget,last=6,0
 local function volumePercent(value)
     return math.max(0,math.min(100,math.floor((tonumber(value) or 100)/5+.5)*5))
@@ -158,7 +160,7 @@ function W.raidSound(phase)
         local now=GetTime()
         if now<(nextSound[sound.kit] or 0) then return end
         -- A real-time budget is shared across both teams, even at 4x speed.
-        -- Reserve the last two slots for skills. Blocks and boss cues bypass it.
+        -- Reserve the last two slots for skills. Blocks, Rebirth and boss cues bypass it.
         if not priority[phase] then
             budget=math.min(6,budget+(now-last)*12)
             last=now
@@ -203,7 +205,7 @@ local function soundCommand(arg,choice)
             previewSound(wrath and sounds.wrathhit or sounds.hit)
         end)
     else
-        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / moon / chainheal / mend / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
+        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / moon / rebirth / chainheal / mend / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
     end
 end
 
@@ -568,7 +570,7 @@ local function buildLanding(content)
     text(landing,210,433,240,22,"作者 Lulucat",gold)
     image(landing,"square",124,444,132,1,slate,"BORDER")
     image(landing,"square",404,444,132,1,slate,"BORDER")
-    text(landing,200,455,260,20,W.title.."    ·    v0.5.29",muted,"GameFontNormalSmall")
+    text(landing,200,455,260,20,W.title.."    ·    v0.5.30",muted,"GameFontNormalSmall")
 end
 
 local selected,selectZone=1,nil
