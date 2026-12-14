@@ -17,6 +17,7 @@ end
 
 -- Menus and settings
 add("作者 Lulucat", "By Lulucat", "제작자 Lulucat")
+add("点击选中地址，按 %s 复制。", "Click to select the URL, then press %s to copy.", "주소를 클릭한 다음 %s 키를 눌러 복사하세요.")
 add("左键打开或关闭    右键设置", "Left-click to toggle • Right-click for settings", "왼쪽 클릭으로 열기/닫기 · 오른쪽 클릭으로 설정")
 add("按住左键沿小地图拖动", "Drag to move around the minimap", "왼쪽 버튼으로 끌어 위치 이동")
 add("显示小地图按钮", "Show minimap button", "미니맵 버튼 표시")

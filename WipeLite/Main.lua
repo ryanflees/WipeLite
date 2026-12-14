@@ -431,6 +431,36 @@ local function makeCombatControls(parent,x,y)
     combatRows[#combatRows+1]=row
     syncCombat()
 end
+local function repositoryLink(parent,x,y)
+    local url="https://github.com/ryanflees/WipeLite"
+    text(parent,x,y,82,28,"GitHub",cream,nil,"LEFT")
+    local box=place(CreateFrame("EditBox",nil,parent),x+86,y,310,28)
+    ui.panel(box,"fill",0,0,310,28,slate,"BACKGROUND")
+    ui.panel(box,"fill",1,1,308,26,midnight,"BORDER")
+    box:SetAutoFocus(false)
+    box:SetFontObject("GameFontNormalSmall")
+    box:SetJustifyH("CENTER")
+    box:SetTextColor(.51,.82,1)
+    box:SetText(url)
+    box:SetScript("OnMouseUp",function(self)
+        self:SetFocus()
+        self:HighlightText()
+    end)
+    box:SetScript("OnTextChanged",function(self,userInput)
+        if userInput then self:SetText(url); self:HighlightText() end
+    end)
+    box:SetScript("OnEditFocusLost",function(self) self:HighlightText(0,0) end)
+    local function release(self) self:ClearFocus() end
+    box:SetScript("OnEscapePressed",release)
+    box:SetScript("OnEnterPressed",release)
+    box:SetScript("OnHide",release)
+    box:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:SetText(L("点击选中地址，按 %s 复制。",IsMacClient and IsMacClient() and "Cmd+C" or "Ctrl+C"))
+        GameTooltip:Show()
+    end)
+    box:SetScript("OnLeave",function() GameTooltip:Hide() end)
+end
 local function makeControls(parent,x,y)
     local row=toggleRow(parent,x,y,"显示小地图按钮",toggleButton)
     checks[#checks+1]=row.check
@@ -465,6 +495,7 @@ local function makeControls(parent,x,y)
         b.language=key
         languageButtons[#languageButtons+1]=b
     end
+    repositoryLink(parent,x,languageY+40)
     highlightLanguage()
     applySettings()
 end
@@ -537,7 +568,7 @@ local function buildLanding(content)
     text(landing,210,433,240,22,"作者 Lulucat",gold)
     image(landing,"square",124,444,132,1,slate,"BORDER")
     image(landing,"square",404,444,132,1,slate,"BORDER")
-    text(landing,200,455,260,20,W.title.."    ·    v0.5.26",muted,"GameFontNormalSmall")
+    text(landing,200,455,260,20,W.title.."    ·    v0.5.27",muted,"GameFontNormalSmall")
 end
 
 local selected,selectZone=1,nil
@@ -647,8 +678,8 @@ local function buildMenu()
     image(options,"square",132,29,134,1,slate,"BORDER")
     image(options,"square",394,29,134,1,slate,"BORDER")
     text(options,270,13,120,32,"设置",gold,"GameFontNormalLarge")
-    makeControls(options,132,55)
-    button(options,210,418,240,46,"返回主菜单",function() W.showMenu() end,"secondary")
+    makeControls(options,132,47)
+    button(options,210,441,240,36,"返回主菜单",function() W.showMenu() end,"secondary")
 end
 
 function W.showMenu(page,zoneId)
