@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  Lite에서 공격대를 이끄는 재미를 느끼셨나요? Steam에서 독립 게임 One More Wipe를 만나 보세요.<br>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>Steam에서 One More Wipe를 확인하고 찜 목록에 추가하기</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>애드온 ZIP 다운로드</strong></a> ·
   <a href="#설치-방법">설치 방법</a> ·
   <a href="#게임-방법">게임 방법</a> ·

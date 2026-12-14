@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  Enjoy leading a raid in Lite? Explore the standalone game on Steam.<br>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>View One More Wipe on Steam and add it to your wishlist</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#how-to-play">How to play</a> ·

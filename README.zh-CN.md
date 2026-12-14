@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  喜欢在 Lite 里带团？来 Steam 看看独立游戏《One More Wipe》。<br>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>前往 Steam 商店，把 One More Wipe 加入愿望单</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>下载插件 ZIP</strong></a> ·
   <a href="#安装">安装</a> ·
   <a href="#怎么玩">怎么玩</a> ·
