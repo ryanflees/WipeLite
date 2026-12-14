@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.4** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.5** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -79,6 +79,8 @@ Choose **New Game → D01 The Lost Mine → Enter Dungeon**. You start with five
 | Wave 50 | Defeat the final boss and two groups of reinforcements to clear the dungeon. |
 
 You have 90 seconds per wave. The raid revives and returns to full health after each win. **There’s no automatic heal or resurrection between groups of enemies in the same wave.** Use **Pause** and **Resume** to take a break, or cycle through 1×, 2×, and 4× combat speed with **Speed**.
+
+If your raid wipes or time runs out, click **Main Menu** below the result.
 
 ### Build your raid
 

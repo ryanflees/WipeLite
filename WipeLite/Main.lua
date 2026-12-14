@@ -328,7 +328,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.4",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.5",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end

@@ -25,7 +25,7 @@ local function iconText(item)
 end
 local window,frame,run,battle,board,overlay,heading,subhead,number,clock,summary,remaining
 local notice,banner,boss,bossHP,bossText,action,speedButton,total,group,progress,pullLabel
-local menuButton,status,statusText
+local menuButton,returnButton,status,statusText
 local boardTop,margin,gap=46,10,10
 local sideX=margin+768+gap
 local contentWidth=768+gap+204
@@ -287,6 +287,8 @@ end
 -- Use the first floor row. If occupied, shift toward the defeated side
 -- or use the wall inside the map when there is no clear stretch of tiles.
 local resultX,resultY,resultW,resultH=292,76,288,42
+local returnWidth=180
+local returnInset=(resultW-returnWidth)/2
 local function showResult()
     local win=battle.result=="win"
     local side=win and battle.blue or battle.red
@@ -294,17 +296,20 @@ local function showResult()
     local occupied=false
     for i=1,side.size do
         local u=side.units[i]
-        if u.hp>0 and u.row==1 then
+        -- On defeat the return button also occupies part of the second row.
+        if u.hp>0 and (u.row==1 or (not win and u.row==2)) then
+            local inset=u.row==1 and 0 or returnInset
             local current=D.location(u,battle.tick)
             local left,right=min(current,u.x)-32,max(current,u.x)+32
-            if right>x and left<x+resultW then occupied=true end
-            free=win and max(free,right) or min(free,left)
+            if right>x+inset and left<x+resultW-inset then occupied=true end
+            free=win and max(free,right) or min(free,left+inset)
         end
     end
     if occupied then
         x=win and free or free-resultW
         if x<0 or x+resultW>768 then x,y=resultX,8 end
     end
+    if win then returnButton:Hide() else returnButton:Show() end
     banner:SetPoint("TOPLEFT",x,-y)
     banner:Show()
 end
@@ -483,6 +488,8 @@ local function create()
     ui.panel(banner,"fill",0,0,resultW,resultH,gold,"BACKGROUND")
     ui.panel(banner,"fill",2,2,resultW-4,resultH-4,ink,"BORDER")
     summary=text(banner,0,0,resultW,resultH,"",gold,large)
+    returnButton=button(banner,returnInset,resultH+10,returnWidth,42,"返回主菜单",function() W.showMenu() end,"primary")
+    returnButton:Hide()
     makeChoices()
     roster()
 end
