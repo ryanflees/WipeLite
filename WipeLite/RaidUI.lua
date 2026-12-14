@@ -386,7 +386,7 @@ local function setFolded(value)
         leave()
         memberFocus:Hide()
         frame:Hide()
-        window:SetSize(520,64)
+        window:SetSize(window.fullWidth,64)
         foldInfo:Show()
     else
         foldInfo:Hide()
@@ -398,22 +398,24 @@ local function setFolded(value)
 end
 
 local function makeFoldButton()
-    local title=CreateFrame("Frame",nil,window)
+    -- PortraitFrame draws its border above normal content. Follow the native
+    -- title's level rather than guessing an offset from the game window.
+    local header=window.TitleContainer or window.CloseButton or window.NineSlice or window
+    local title=CreateFrame("Frame",nil,header)
     title:SetSize(136,20)
     title:SetPoint("TOPRIGHT",window,"TOPRIGHT",-30,-3)
-    title:SetFrameLevel(window:GetFrameLevel()+20)
+    title:SetFrameLevel(max(header:GetFrameLevel(),window.NineSlice and window.NineSlice:GetFrameLevel() or 0)+1)
     title:EnableMouse(false)
     foldButton=button(title,0,0,98,20,"",function() setFolded(not folded) end)
-    foldButton.rim:SetColorTexture(.62,.42,.17)
+    foldButton.rim:SetColorTexture(.88,.63,.23)
     foldButton.body:SetColorTexture(.19,.105,.054)
     foldButton.label:SetTextColor(unpack(gold))
-    foldButton.label:SetFontObject("GameFontNormalSmall")
     -- Decorative divider only. Leave the space next to the native X inert.
     local bronze={.62,.42,.17}
     bar(title,104,10,9,1,bronze)
     bar(title,116,8,5,5,gold):SetRotation(math.pi/4)
     bar(title,124,10,9,1,bronze)
-    foldInfo=text(window,60,29,420,28,"",cream)
+    foldInfo=text(window,60,29,window.fullWidth-120,28,"",cream)
     foldInfo:Hide()
     foldCaption()
 end
