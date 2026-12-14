@@ -97,13 +97,12 @@ local beforeWardCount=#D.pool
 card("magicWard",0,"魔法屏障 I","全团受到的魔法伤害降低 15%。",604,false)
 card("magicWardII",0,"魔法屏障 II","全团魔法减伤从 15% 提高至 30%。",11426,"magicWard")
 
--- These two mutually exclusive raid talents share a scheduled draft.
--- Keep them outside the original random pool so saved choices replay exactly.
+-- First offered as a pair. Only the unlearned talent can later roll at random.
 local regularCount=#D.pool
 -- Berserker Rage and Shieldsworn. Use the same native icons if spell data is unavailable.
-card("gamble",0,"孤注一掷","全团伤害 +25%，最大生命 −15%。与稳扎稳打互斥。",18499,false,1)
+card("gamble",0,"孤注一掷","全团伤害 +25%，最大生命 −15%。",18499,false,1)
 D.cards.gamble.fallback="Spell_Nature_AncestralGuardian"
-card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。与孤注一掷互斥。",1328544,false,1)
+card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。",1328544,false,1)
 D.cards.steady.fallback="Spell_Holy_GreaterBlessingOfSanctuary"
 
 -- A settings talent has no random draw, draft slot or saved pick.
@@ -172,13 +171,15 @@ local function offer(r,phase)
                 list[#list+1]=key
             end
         end
+        if r.wave>=r.save.pairFrom and r.learned.gamble~=r.learned.steady then
+            talents[#talents+1]=r.learned.gamble and "steady" or "gamble"
+        end
         for i=1,3 do
             local spell=i==1 and #spells>0 or i==2 and #talents==0
                 or i==3 and draw(r,#spells+#talents)<=#spells
             o[i]=take(r,spell and spells or talents)
         end
-        -- After waves 10 and 20, retain the usual first offer (prefer a
-        -- spell). No extra rolls, and no repeat after either talent is taken.
+        -- Offer the pair again after wave 20 only if both were skipped.
         if (r.wave==11 or r.wave==21) and r.wave>=r.save.tradeoffsFrom
             and not r.learned.gamble and not r.learned.steady then
             o[2],o[3]="gamble","steady"
@@ -220,7 +221,7 @@ end
 
 function D.new(seed,missing,zoneId)
     local zone=D.zones[zoneId or 1]
-    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,wardFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
+    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,wardFrom=1,pairFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
         party={},count={0,0,0,0,0,0,0,0,0},learned={},history={},rolls={},bonus={}}
     offer(r,"recruit")
     return r
@@ -291,6 +292,8 @@ function D.restore(s)
     r.save.tradeoffsFrom=s.tradeoffsFrom or s.wave+1
     if s.wardFrom~=nil and not valid(s.wardFrom,s.wave+1) then return end
     r.save.wardFrom=s.wardFrom or s.wave+1
+    if s.pairFrom~=nil and not valid(s.pairFrom,s.wave+1) then return end
+    r.save.pairFrom=s.pairFrom or s.wave+1
     -- Replay the old prefix with its original offers, then switch schedules
     -- exactly once. Preserve the original pick history across future reloads.
     if s.version==1 or s.legacyWave then

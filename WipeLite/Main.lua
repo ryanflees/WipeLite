@@ -568,7 +568,7 @@ local function buildLanding(content)
     text(landing,210,433,240,22,"作者 Lulucat",gold)
     image(landing,"square",124,444,132,1,slate,"BORDER")
     image(landing,"square",404,444,132,1,slate,"BORDER")
-    text(landing,200,455,260,20,W.title.."    ·    v0.5.28",muted,"GameFontNormalSmall")
+    text(landing,200,455,260,20,W.title.."    ·    v0.5.29",muted,"GameFontNormalSmall")
 end
 
 local selected,selectZone=1,nil

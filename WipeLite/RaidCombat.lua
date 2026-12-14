@@ -202,8 +202,10 @@ function D.start(r,effect,sound,casual)
     -- Snapshot the setting for both pulls. Toggling it never refills a live raid.
     b.casual=casual==true
     local casualFactor=b.casual and 1.30 or 1
-    local vitality=casualFactor*(s.gamble and .85 or s.steady and 1.25 or 1)
-    local damage=casualFactor*(s.gamble and 1.25 or s.steady and .90 or 1)
+    -- Offset the two talents in percentage points before other multipliers.
+    local gamble,steady=s.gamble or 0,s.steady or 0
+    local vitality=casualFactor*((100-15*gamble+25*steady)/100)
+    local damage=casualFactor*((100+25*gamble-10*steady)/100)
     b.damageFactor=(1+.1*(s.power or 0))*damage
     b.magicTaken=s.magicWardII and .70 or s.magicWard and .85 or 1
     b.numbers=nil

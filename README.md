@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.28** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.29** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -80,7 +80,7 @@ Choose **New Game → D01 The Lost Mine → Enter Dungeon**. You start with five
 
 You have 90 seconds per wave. The raid revives and returns to full health after each win. **There’s no automatic heal or resurrection between groups of enemies in the same wave.** Use **Pause** and **Resume** to take a break, or cycle through 1×, 2×, and 4× combat speed with **Speed**.
 
-After wave 10, choose **Desperate Gamble** (+25% damage, −15% max HP), **Steady Advance** (+25% max HP, −10% damage), or a regular pick. Taking either talent locks out the other for the run. If you take the regular pick, both talents return after wave 20.
+After wave 10, choose **Desperate Gamble** (+25% damage, −15% max HP), **Steady Advance** (+25% max HP, −10% damage), or a regular pick. If you take the regular pick, both talents return after wave 20. Once you pick one talent, the other can appear in later random drafts. Together they give the raid +15% damage and +10% max HP.
 
 **Magic Ward I** reduces magic damage taken by the raid by 15%. Once you pick it, **Magic Ward II** can appear in later drafts and raise the total reduction to 30%. Neither card affects physical damage.
 
