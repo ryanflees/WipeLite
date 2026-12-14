@@ -9,13 +9,12 @@
 <h1 align="center">One More Wipe : Lite</h1>
 
 <p align="center">
-  월드 오브 워크래프트 안에서 즐기는 픽셀 아트 자동 전투 게임<br>
-  <strong>던전 20개 · 직업 9개 · 한 판에 50웨이브</strong>
+  <strong>월드 오브 워크래프트 Forever 서버용 미니게임 애드온</strong><br>
+  던전 20개 · 직업 9개 · 한 판에 50웨이브
 </p>
 
 <p align="center">
-  Lite에서 공격대를 이끄는 재미를 느끼셨나요? Steam에서 독립 게임 One More Wipe를 만나 보세요.<br>
-  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>Steam에서 One More Wipe를 확인하고 찜 목록에 추가하기</strong></a>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/">Steam에서 독립 게임 One More Wipe를 찜 목록에 추가하기</a>
 </p>
 
 <p align="center">

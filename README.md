@@ -9,13 +9,12 @@
 <h1 align="center">One More Wipe : Lite</h1>
 
 <p align="center">
-  A pixel-art raid auto battler for World of Warcraft<br>
-  <strong>20 dungeons · 9 classes · 50 waves per run</strong>
+  <strong>A minigame add-on for World of Warcraft Forever</strong><br>
+  20 dungeons · 9 classes · 50 waves per run
 </p>
 
 <p align="center">
-  Enjoy leading a raid in Lite? Explore the standalone game on Steam.<br>
-  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>View One More Wipe on Steam and add it to your wishlist</strong></a>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/">Wishlist the standalone game One More Wipe on Steam</a>
 </p>
 
 <p align="center">

@@ -9,13 +9,12 @@
 <h1 align="center">One More Wipe : Lite</h1>
 
 <p align="center">
-  魔兽世界里的像素团本小游戏<br>
-  <strong>20 个地下城 · 9 个职业 · 每局 50 波</strong>
+  <strong>魔兽世界永恒服小游戏插件</strong><br>
+  20 个地下城 · 9 个职业 · 每局 50 波
 </p>
 
 <p align="center">
-  喜欢在 Lite 里带团？来 Steam 看看独立游戏《One More Wipe》。<br>
-  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/"><strong>前往 Steam 商店，把 One More Wipe 加入愿望单</strong></a>
+  <a href="https://store.steampowered.com/app/1757380/One_More_Wipe/">在 Steam 上将独立游戏《One More Wipe》加入愿望单</a>
 </p>
 
 <p align="center">
