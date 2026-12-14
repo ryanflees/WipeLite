@@ -119,8 +119,10 @@ local function spawn(b,n)
         local u=red.units[red.size]
         local boss=D.enemies[id].boss
         if boss then
-            reset(u,id,boss.hp*(1+.16*difficulty),boss.power*(1+.12*difficulty),15,b.tick)
-            u.encounter=b.zone[id]
+            local encounter=b.zone[id]
+            local attack=boss.power*(1+.12*difficulty)*(encounter.powerFactor or 1)
+            reset(u,id,boss.hp*(1+.16*difficulty),attack,15,b.tick)
+            u.encounter=encounter
             u.model=u.encounter.model
             u.a,u.b=35,65
         else
