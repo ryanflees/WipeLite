@@ -23,7 +23,7 @@ add("按住左键沿小地图拖动", "Drag to move around the minimap", "왼쪽
 add("显示小地图按钮", "Show minimap button", "미니맵 버튼 표시")
 add("通关后向公会通报", "Announce clears in guild chat", "던전 클리어 시 길드 채팅에 알리기")
 add("我是休闲玩家", "I'm a casual player", "저는 캐주얼 유저예요")
-add("休闲玩家", "Casual Player", "캐주얼 유저")
+add("峰哥的祝福", "asmongoat's warsong", "캐주얼 유저")
 add("真的要做休闲玩家吗？", "Are you sure you want to go casual?", "정말 캐주얼 유저가 되시겠어요?")
 add("全团伤害和最大生命值提高 30%。", "The raid gains 30% damage and 30% max health.", "공격대 전체의 공격력과 최대 생명력이 30% 증가합니다.")
 add("常驻全团天赋，在下一波开始时生效。", "A permanent raid talent. Changes apply at the start of the next wave.", "상시 공격대 특성입니다. 변경 사항은 다음 웨이브부터 적용됩니다.")
