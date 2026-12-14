@@ -28,6 +28,10 @@ rights. No separate asset license is granted for reuse in other projects.
 三、SPUM Free 1.02 / Soonsoon Pixel Unit Maker
 
 Copyright © 2021 Soonsoon
+原版免费仓库 / Original SPUM Free repository
+https://github.com/soonsoon2/SPUM
+
+原版许可 / Upstream license
 https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license
 
 角色、部件和动画数据由 SPUM Free 生成，界面图集也整合了该版本的基础 UI 图形。

@@ -93,8 +93,18 @@ _forever_/
 
 遇到问题时，欢迎[提交 Issue](https://github.com/ryanflees/WipeLite/issues)。请附上客户端版本、插件版本、地下城、波次和复现步骤。截图或报错内容请先隐去个人信息。
 
-## 许可与致谢
+## 美术致谢 · Credits
+
+**[SPUM Free · Soonsoon Pixel Unit Maker](https://github.com/soonsoon2/SPUM)**
+
+作者 [Soonsoon](https://github.com/soonsoon2) · Copyright © 2021 Soonsoon
+
+感谢 Soonsoon 公开 SPUM 免费版。Wipe Lite 的像素角色使用原版 Free 1.02 的人物部件、装备和动画制作，部分界面图形也来自该版本。SPUM 及其原始素材的权利归原作者所有。
+
+Character art, animations and selected UI graphics are based on [SPUM Free by Soonsoon](https://github.com/soonsoon2/SPUM).
+
+## 许可与第三方声明
 
 - **代码和文档**由 Lulucat 以 [MIT 许可证](LICENSE) 发布。复制或分发时请保留版权声明和许可文本。
-- **Logo、游戏美术、角色及动画数据**有各自的权利归属，不随代码采用 MIT 许可。角色由 Soonsoon 的 [SPUM Free 1.02](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) 制作。详见随插件分发的[素材与第三方声明](WipeLite/NOTICE.txt)。
+- **Logo、游戏美术、角色及动画数据**有各自的权利归属，不随代码采用 MIT 许可。详见 [SPUM Free 原版许可](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) 和随插件分发的[素材与第三方声明](WipeLite/NOTICE.txt)。
 - **魔兽世界**的原生窗口、职业和技能图标、音效由客户端提供。Wipe Lite 是免费的非官方社区插件，与 Blizzard Entertainment 无隶属或背书关系。请遵守[魔兽世界插件开发政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)。
