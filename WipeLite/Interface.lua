@@ -20,10 +20,40 @@ function UI.place(obj,x,y,w,h)
     return obj
 end
 
-local function fitWindow(window)
+-- The two portraits have different widths. Share the title's top centre in
+-- screen fractions, keeping any edge correction local to the current frame.
+local defaultHeight
+function UI.fitWindow(window)
+    local width,height=UIParent:GetWidth(),UIParent:GetHeight()
+    if width<=28 or height<=28 then return end
     -- Keep title controls at the same scale while the raid is folded.
-    window:SetScale(math.min(1,(UIParent:GetWidth()-28)/window.fullWidth,
-        (UIParent:GetHeight()-28)/window.fullHeight))
+    local scale=math.min(1,(width-28)/window.fullWidth,(height-28)/window.fullHeight)
+    window:SetScale(scale)
+    local pos=WipeLiteDB.settings.windowPosition
+    local x,y=width/2,(height+math.min(defaultHeight,height-28))/2
+    if type(pos)=="table" and type(pos.x)=="number" and type(pos.y)=="number"
+        and pos.x>=0 and pos.x<=1 and pos.y>=0 and pos.y<=1 then
+        x,y=width*pos.x,height*pos.y
+    end
+    local half=window.fullWidth*scale/2
+    x=math.max(half,math.min(width-half,x))
+    y=math.max(window:GetHeight()*scale,math.min(height,y))
+    window:ClearAllPoints()
+    window:SetPoint("TOP",UIParent,"BOTTOMLEFT",x/scale,y/scale)
+end
+
+local function saveWindowPosition(window)
+    window:StopMovingOrSizing()
+    -- Don't let WoW restore two independent positions from layout-local.txt.
+    window:SetUserPlaced(false)
+    local right,top=window:GetRight(),window:GetTop()
+    if not right or not top then return end
+    local scale=window:GetScale()
+    WipeLiteDB.settings.windowPosition={
+        x=(right-window:GetWidth()/2)*scale/UIParent:GetWidth(),
+        y=math.min(1,top*scale/UIParent:GetHeight()),
+    }
+    UI.fitWindow(window)
 end
 
 -- The native frame owns the portrait, title bar, borders and close button.
@@ -32,23 +62,24 @@ function UI.window(name,w,h,top)
     top=top or 50
     local window=CreateFrame("Frame",name,UIParent,"PortraitFrameTemplate")
     window.fullWidth,window.fullHeight=w+10,h+top+6
+    defaultHeight=defaultHeight or window.fullHeight
     window:SetSize(window.fullWidth,window.fullHeight)
-    window:SetPoint("CENTER")
     window:SetFrameStrata("DIALOG")
     window:SetClampedToScreen(true)
     window:SetTitle(W.title)
     window:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Map_01")
     window:EnableMouse(true)
     window:SetMovable(true)
+    window:SetUserPlaced(false)
     window:RegisterForDrag("LeftButton")
     window:SetScript("OnDragStart",window.StartMoving)
-    window:SetScript("OnDragStop",window.StopMovingOrSizing)
-    window:HookScript("OnShow",fitWindow)
-    window:HookScript("OnEvent",fitWindow)
+    window:SetScript("OnDragStop",saveWindowPosition)
+    window:HookScript("OnShow",UI.fitWindow)
+    window:HookScript("OnEvent",UI.fitWindow)
     window:RegisterEvent("UI_SCALE_CHANGED")
     window:RegisterEvent("DISPLAY_SIZE_CHANGED")
     tinsert(UISpecialFrames,name)
-    fitWindow(window)
+    UI.fitWindow(window)
     return window,UI.place(CreateFrame("Frame",nil,window,"InsetFrameTemplate"),5,top,w,h)
 end
 

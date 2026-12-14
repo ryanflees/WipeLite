@@ -405,13 +405,6 @@ local function foldCaption()
 end
 
 local function setFolded(value)
-    -- Re-anchor the draggable frame at its current top right so the same
-    -- button expands it without a mouse move, even after dragging.
-    local right,top=window:GetRight(),window:GetTop()
-    if right and top then
-        window:ClearAllPoints()
-        window:SetPoint("TOPRIGHT",UIParent,"BOTTOMLEFT",right,top)
-    end
     folded=value
     if folded then
         leave()
@@ -422,6 +415,8 @@ local function setFolded(value)
     else
         foldInfo:Hide()
         window:SetSize(window.fullWidth,window.fullHeight)
+        -- A folded title bar can be dragged below the full board's lower limit.
+        ui.fitWindow(window)
         frame:Show()
     end
     -- Keep the simulation and sound callback alive. Discard transient visuals
