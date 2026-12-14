@@ -94,7 +94,7 @@ function UI.text(parent,x,y,w,h,value,color,font,align)
     local t=UI.place(parent:CreateFontString(nil,"OVERLAY",font or "GameFontNormal"),x,y,w,h)
     t:SetJustifyH(align or "CENTER")
     t:SetTextColor(unpack(color))
-    t:SetText(value)
+    W.bindText(t,value)
     return t
 end
 

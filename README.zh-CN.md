@@ -34,7 +34,9 @@
 
 ## 安装
 
-**当前版本 v0.5.1** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+**当前版本 v0.5.2** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+
+**界面语言**默认跟随魔兽客户端。中文客户端使用简体中文，韩语客户端使用韩语，其他客户端使用英语。可随时在「设置 → 语言」中切换，选择会保存并立即生效。
 
 1. [下载 ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) 并解压。
 2. 打开 `WipeLite-main`，只把里面的 **`WipeLite` 文件夹**复制到 `_forever_/Interface/AddOns/`。
@@ -96,6 +98,10 @@ _forever_/
 | --- | --- |
 | `/wipel` 或 `/wipelite` | 打开或关闭插件窗口 |
 | `/wipel settings` | 打开设置 |
+| `/wipel lang auto` | 跟随魔兽客户端语言 |
+| `/wipel lang en` | 切换为英语 |
+| `/wipel lang ko` | 切换为韩语 |
+| `/wipel lang zh` | 切换为简体中文 |
 | `/wipel minimap` | 显示或隐藏小地图按钮 |
 | `/wipel sound off` | 关闭插件战斗音效 |
 | `/wipel sound on` | 恢复插件战斗音效 |

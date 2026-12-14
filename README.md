@@ -28,13 +28,15 @@
 
 Waiting for a queue to pop, a flight to land, or that last raider to log in? Lead a raid of your own.
 
-In **One More Wipe : Lite**, every draft gives you three choices. Do you recruit a Priest to keep your tanks alive, or take another Mage and hope Blizzard comes up in the next draft? Your raiders handle positioning, casting, and combat. Close the window to pause, then choose **继续游戏** (Continue) when you're ready to jump back in.
+In **One More Wipe : Lite**, every draft gives you three choices. Do you recruit a Priest to keep your tanks alive, or take another Mage and hope Blizzard comes up in the next draft? Your raiders handle positioning, casting, and combat. Close the window to pause, then choose **Continue** when you're ready to jump back in.
 
 This is the World of Warcraft add-on edition of *One More Wipe*. All battles happen inside the add-on window. Your WoW character stays under your control.
 
 ## Installation
 
-**Version v0.5.1** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified. **The in-game interface is in Simplified Chinese.** This guide includes the Chinese labels you'll see in the menus.
+**Version v0.5.2** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+
+**Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
 1. [Download the ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) and extract it.
 2. Open `WipeLite-main` and copy only the **`WipeLite` folder** into `_forever_/Interface/AddOns/`.
@@ -56,7 +58,7 @@ _forever_/
 
 ## How to play
 
-Choose **开始新游戏** (New Game), select a dungeon, then click **进入副本** (Enter Dungeon). Start with **D01 失落矿坑** (The Lost Mine) for a five-class roster. To try all nine classes, go straight to **D02 霜骨墓窟** (Frostbone Crypt).
+Choose **New Game**, select a dungeon, then click **Enter Dungeon**. Start with **D01 The Lost Mine** for a five-class roster. To try all nine classes, go straight to **D02 Frostbone Crypt**.
 
 | When | What happens |
 | --- | --- |
@@ -66,29 +68,29 @@ Choose **开始新游戏** (New Game), select a dungeon, then click **进入副�
 | Wave 25 | Face a boss accompanied by 12 enemies. |
 | Wave 50 | Defeat the final boss and two groups of reinforcements to clear the dungeon. |
 
-You have 90 seconds per wave. The raid revives and returns to full health after each win. **There’s no automatic heal or resurrection between groups of enemies in the same wave.** Use **暂停** (Pause) and **继续** (Resume) to take a break, or cycle through 1×, 2×, and 4× combat speed with **倍速**.
+You have 90 seconds per wave. The raid revives and returns to full health after each win. **There’s no automatic heal or resurrection between groups of enemies in the same wave.** Use **Pause** and **Resume** to take a break, or cycle through 1×, 2×, and 4× combat speed with **Speed**.
 
 ### Build your raid
 
 | Role | Available from D01 | Added in D02 and beyond |
 | --- | --- | --- |
-| Tank | Warrior 战士 | Paladin 圣骑士 |
-| Healer | Priest 牧师 | — |
-| Damage | Mage 法师, Rogue 盗贼, Hunter 猎人 | Warlock 术士 |
-| Healing and damage | — | Shaman 萨满, Druid 德鲁伊 |
+| Tank | Warrior | Paladin |
+| Healer | Priest | — |
+| Damage | Mage, Rogue, Hunter | Warlock |
+| Healing and damage | — | Shaman, Druid |
 
-When an ally needs healing, each Shaman and Druid has a 50% chance to heal instead of attacking. When everyone is at full health, both classes attack. Hover over a class name on the right to inspect its skills and talents, or hover over **本波剩余** (Enemies left) to preview the enemy lineup.
+When an ally needs healing, each Shaman and Druid has a 50% chance to heal instead of attacking. When everyone is at full health, both classes attack. Hover over a class name on the right to inspect its skills and talents, or hover over **Enemies left** to preview the enemy lineup.
 
 ### Dungeons and saves
 
-Use the dungeon numbers to match the English names below to the in-game list.
+The dungeon selector groups the 20 dungeons into four chapters.
 
 | Chapter | Dungeons in menu order |
 | --- | --- |
-| D01–05 · 边境烽烟 | The Lost Mine, Frostbone Crypt, Ember Citadel, Altar of the Rift, Blacksail Docks |
-| D06–10 · 荒野遗迹 | Thorncrown Grove, Thundercliff, Red Sand Dungeon, Sunken Cells of Mistharbor, Duskvine Temple |
-| D11–15 · 诸王之争 | Goldsworn Abbey, Anvildeep Forge, Crimson Halls, Court of Storms, Frostcrown Keep |
-| D16–20 · 长夜终局 | Venomscale Waterways, Sunfall Bastion, Ashen Spire, Evernight Rift, Throne of the Fallen Star |
+| D01–05 · Frontier | The Lost Mine, Frostbone Crypt, Ember Citadel, Altar of the Rift, Blacksail Docks |
+| D06–10 · Wilds | Thorncrown Grove, Thundercliff, Red Sand Dungeon, Mistharbor Cells, Duskvine Temple |
+| D11–15 · Rival Kings | Goldsworn Abbey, Anvildeep Forge, Crimson Halls, Court of Storms, Frostcrown Keep |
+| D16–20 · Long Night | Venomscale Canals, Sunfall Bastion, Ashen Spire, Evernight Rift, Starfall Throne |
 
 Each dungeon tracks the highest wave you've cleared. **All dungeons share one active save.** Starting another run prompts you to confirm before replacing it. If you reload the UI or log back in during a fight, the unfinished wave restarts from the beginning.
 
@@ -98,6 +100,10 @@ Each dungeon tracks the highest wave you've cleared. **All dungeons share one ac
 | --- | --- |
 | `/wipel` or `/wipelite` | Open or close the add-on window |
 | `/wipel settings` | Open settings |
+| `/wipel lang auto` | Follow the WoW client language |
+| `/wipel lang en` | Switch to English |
+| `/wipel lang ko` | Switch to Korean |
+| `/wipel lang zh` | Switch to Simplified Chinese |
 | `/wipel minimap` | Show or hide the minimap icon |
 | `/wipel sound off` | Mute the add-on's combat sounds |
 | `/wipel sound on` | Enable the add-on's combat sounds |

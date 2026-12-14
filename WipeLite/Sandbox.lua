@@ -16,7 +16,7 @@ local hovered, ghost, selection, inspected, inspectedHP, fxLayer
 local refresh, render, reset
 local history = {}
 
-local place,text,button=W.ui.place,W.ui.text,W.ui.button
+local place,text,button,L=W.ui.place,W.ui.text,W.ui.button,W.L
 
 local function fill(tex,color,alpha)
     tex:SetColorTexture(color[1],color[2],color[3],alpha or 1)
@@ -45,27 +45,27 @@ local function tooltip(owner,id,u)
     local s=W.roster[id]
     GameTooltip:SetOwner(owner,"ANCHOR_RIGHT")
     local icon=spellIDs[id] and textureAPI and textureAPI(spellIDs[id])
-    GameTooltip:SetText("|T"..(icon or ("Interface\\Icons\\"..s.icon))..":20|t  "..s.name,unpack(gold))
+    GameTooltip:SetText("|T"..(icon or ("Interface\\Icons\\"..s.icon))..":20|t  "..L(s.name),unpack(gold))
     if u then
         local c=colors[u.team]
-        GameTooltip:AddLine(names[u.team].."   "..u.hp.." / "..s.hp,c[1],c[2],c[3])
+        GameTooltip:AddLine(L(names[u.team]).."   "..u.hp.." / "..s.hp,c[1],c[2],c[3])
     end
-    GameTooltip:AddLine(("生命 %d    攻击 %d    射程 %d 格"):format(s.hp,s.power,s.range),1,1,1)
-    GameTooltip:AddLine(("攻击间隔 %.2f 秒"):format(s.delay*W.step),0.7,0.77,0.84)
+    GameTooltip:AddLine(L("生命 %d    攻击 %d    射程 %d 格",s.hp,s.power,s.range),1,1,1)
+    GameTooltip:AddLine(L("攻击间隔 %.2f 秒",s.delay*W.step),0.7,0.77,0.84)
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(s.skill,unpack(gold))
-    GameTooltip:AddLine(s.tip,0.93,0.93,0.93,true)
+    GameTooltip:AddLine(L(s.skill),unpack(gold))
+    GameTooltip:AddLine(L(s.tip),0.93,0.93,0.93,true)
     GameTooltip:Show()
 end
 
 local function hint()
     if mode=="edit" then
-        info:SetText("左键放置或替换    /    右键移除")
-    elseif mode=="paused" then info:SetText("已暂停    /    继续或重置布阵")
-    elseif mode=="done" then info:SetText("重置后可调整阵容")
-    elseif battle.tick>=1200 then info:SetText("决战阶段    /    治疗失效")
-    elseif battle.tick>=600 then info:SetText("治疗衰减中    /    60 秒时失效")
-    else info:SetText("自动战斗中") end
+        info:SetText(L("左键放置或替换    /    右键移除"))
+    elseif mode=="paused" then info:SetText(L("已暂停    /    继续或重置布阵"))
+    elseif mode=="done" then info:SetText(L("重置后可调整阵容"))
+    elseif battle.tick>=1200 then info:SetText(L("决战阶段    /    治疗失效"))
+    elseif battle.tick>=600 then info:SetText(L("治疗衰减中    /    60 秒时失效"))
+    else info:SetText(L("自动战斗中")) end
 end
 
 local function hover(c)
@@ -116,7 +116,7 @@ local function edit(c,mouse)
         table.remove(layout,slot)
     else
         if battle.count[team]>=W.cap and (not layout[slot] or layout[slot][2]~=team) then
-            info:SetText(names[team].."已满，最多 "..W.cap.." 个单位")
+            info:SetText(L("%s已满，最多 %d 个单位",L(names[team]),W.cap))
             return
         end
         layout[slot]={chosen,team,c.x,c.y}
@@ -311,8 +311,8 @@ render=function()
     drawEffects(t)
     local s=floor(battle.tick*W.step)
     clock:SetText(("%02d:%02d"):format(floor(s/60),s%60))
-    blue:SetText("蓝方   "..battle.count[1])
-    red:SetText(battle.count[2].."   红方")
+    blue:SetText(L("蓝方").."   "..battle.count[1])
+    red:SetText(battle.count[2].."   "..L("红方"))
 end
 
 refresh=function()
@@ -325,11 +325,11 @@ refresh=function()
         b:SetAlpha(mode=="edit" and 1 or 0.58)
     end
     local titles={edit="开始战斗",paused="继续",running="暂停",done="再战一次"}
-    play.label:SetText(titles[mode])
-    speedButton.label:SetText(speed.."x 倍速")
+    play.label:SetText(L(titles[mode]))
+    speedButton.label:SetText(L("%dx 倍速",speed))
     hint()
     if mode=="done" then
-        result:SetText(battle.winner==0 and "平局" or names[battle.winner].."获胜")
+        result:SetText(battle.winner==0 and L("平局") or L("%s获胜",L(names[battle.winner])))
         result:SetTextColor(unpack(colors[battle.winner] or gold))
         resultBox:Show()
     else resultBox:Hide() end
@@ -353,7 +353,7 @@ end
 local function toggle()
     if mode=="done" then reset() end
     if battle.count[1]==0 or battle.count[2]==0 then
-        info:SetText("请给蓝红双方各放至少一个单位")
+        info:SetText(L("请给蓝红双方各放至少一个单位"))
         return
     end
     mode=mode=="running" and "paused" or "running"
@@ -434,7 +434,7 @@ local function create()
             WipeLiteDB.layout=table.remove(history)
             reset()
         elseif mode=="edit" then
-            info:SetText("暂无可撤销的布阵操作")
+            info:SetText(L("暂无可撤销的布阵操作"))
         end
     end)
     text(frame,300,530,190,42,"悬停看技能  /  90 秒平局",muted)
@@ -452,6 +452,9 @@ local function create()
     frame:SetScript("OnUpdate",update)
 end
 
+function W.refreshSandboxLanguage()
+    if frame and battle then refresh() end
+end
 function W.openSandbox()
     if not frame then create() else scale(); frame:Show() end
 end

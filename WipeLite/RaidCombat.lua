@@ -743,7 +743,7 @@ function D.tick(b)
     elseif b.killed==b.spawned then
         for i=1,b.blue.size do b.blue.units[i].shots=0 end
         b.nextPack=b.tick+D.pullDelay
-        b.message,b.messageUntil="准备迎战第 "..(b.pull+1).." 批",b.nextPack
+        b.message,b.messageUntil="准备迎战第 %d 批",b.nextPack
     end
     if b.result and b.contact then cue(b,"strike"); b.contact=nil end
     -- Ordinary deaths leave an empty tile. Only losing the entire opposing

@@ -1,5 +1,5 @@
 local addon,W=...
-local ui=W.ui
+local ui,L=W.ui,W.L
 local prefix="|cffffcc66"..W.title.."|r "
 local gold,cream,muted={1,.76,.31},{1,.93,.76},{.67,.74,.84}
 local midnight,navy,slate={.035,.051,.086},{.066,.101,.161},{.135,.19,.27}
@@ -114,13 +114,13 @@ function W.raidSound(phase)
 end
 local function previewSound(sound)
     if not playSound(sound) then
-        print(prefix..sound.label.."声音未播放，请检查游戏音效设置。")
+        print(prefix..L("%s声音未播放，请检查游戏音效设置。",L(sound.label)))
     end
 end
 local function soundCommand(arg,choice)
     if arg=="on" or arg=="off" then
         settings.raidSound=arg=="on"
-        print(prefix.."战斗音效已"..(settings.raidSound and "开启" or "关闭"))
+        print(prefix..L(settings.raidSound and "战斗音效已开启" or "战斗音效已关闭"))
     elseif arg=="start" and choice~="" then
         local sound=openings[tonumber(choice)]
         if not sound then
@@ -129,7 +129,7 @@ local function soundCommand(arg,choice)
         end
         settings.startKit=sound.kit
         sounds.start=sound
-        print(prefix.."已设置开场音效 · "..sound.label.." ("..sound.kit..")")
+        print(prefix..L("已设置开场音效 · %s (%d)",L(sound.label),sound.kit))
         previewSound(sound)
     elseif openings[tonumber(arg)] then
         previewSound(openings[tonumber(arg)])
@@ -213,8 +213,8 @@ local function createMapButton()
     b:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_LEFT")
         GameTooltip:SetText(W.title,unpack(gold))
-        GameTooltip:AddLine("左键打开或关闭    右键设置",1,1,1)
-        GameTooltip:AddLine("按住左键沿小地图拖动",unpack(muted))
+        GameTooltip:AddLine(L("左键打开或关闭    右键设置"),1,1,1)
+        GameTooltip:AddLine(L("按住左键沿小地图拖动"),unpack(muted))
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -223,6 +223,14 @@ local function createMapButton()
 end
 
 -- Both settings pages edit the same persistent values. Additional options go here.
+local languageButtons={}
+local function highlightLanguage()
+    for _,b in ipairs(languageButtons) do
+        local selected=b.language==settings.language
+        b.rim:SetColorTexture(unpack(selected and gold or slate))
+        b.label:SetTextColor(unpack(selected and gold or cream))
+    end
+end
 local function makeControls(parent,x,y)
     local row=place(CreateFrame("Button",nil,parent),x,y,396,56)
     ui.panel(row,"fill",0,0,396,56,slate,"BACKGROUND")
@@ -238,6 +246,15 @@ local function makeControls(parent,x,y)
     end)
     text(parent,x,y+66,396,22,"左键打开主菜单，右键打开设置。拖动可调整按钮位置。",muted,nil,"LEFT")
     text(parent,x,y+92,396,22,"隐藏按钮后，输入 |cffffce65/wipel settings|r 可重新开启。",muted,nil,"LEFT")
+    text(parent,x,y+120,82,36,"语言",cream,nil,"LEFT")
+    -- Keep language codes readable even on clients missing a particular script.
+    for i,key in ipairs({"auto","en","ko","zh"}) do
+        local b=button(parent,x+86+(i-1)*79,y+120,73,36,key=="auto" and "自动" or key:upper(),
+            function(self) W.setLanguage(self.language) end)
+        b.language=key
+        languageButtons[#languageButtons+1]=b
+    end
+    highlightLanguage()
     applySettings()
 end
 
@@ -311,7 +328,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.1",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.2",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -335,9 +352,9 @@ local function buildSelector(content)
     for i=1,5 do
         local row=button(selector,24,106+(i-1)*52,220,46,"",function(self) selectZone(self.zoneId) end)
         row.label:ClearAllPoints()
-        place(row.label,12,0,150,46)
+        place(row.label,8,0,157,46)
         row.label:SetJustifyH("LEFT")
-        row.record=text(row,158,0,52,46,"",muted,nil,"RIGHT")
+        row.record=text(row,165,0,49,46,"",muted,nil,"RIGHT")
         rows[i]=row
     end
     ui.panel(selector,"fill",256,106,378,254,slate,"BACKGROUND")
@@ -347,8 +364,8 @@ local function buildSelector(content)
     shade:SetColorTexture(.02,.03,.06,.55)
     local portrait=D.portrait(selector,268,80,156,15,-1)
     portrait:SetDrawLayer("ARTWORK",2)
-    local name=text(selector,430,125,186,32,"",gold,"GameFontNormalLarge","LEFT")
-    local classes=text(selector,430,159,186,36,"",cream,nil,"LEFT")
+    local name=text(selector,430,112,196,48,"",gold,"GameFontNormalLarge","LEFT")
+    local classes=text(selector,430,162,196,36,"",cream,nil,"LEFT")
     local mid=text(selector,272,224,346,27,"",cream,nil,"LEFT")
     local midTip=text(selector,272,251,346,26,"",muted,nil,"LEFT")
     local final=text(selector,272,286,346,27,"",gold,nil,"LEFT")
@@ -363,8 +380,8 @@ local function buildSelector(content)
             local n=(chapter-1)*5+i
             local best=WipeLiteDB.best[n] or 0
             b.zoneId=n
-            b.label:SetText(("D%02d   %s"):format(n,D.zones[n].name))
-            b.record:SetText(best==50 and "通关" or best>0 and best.." 波" or "–")
+            b.label:SetText(("D%02d   %s"):format(n,L(D.zones[n].name)))
+            b.record:SetText(best==50 and L("通关") or best>0 and L("%d 波",best) or "–")
             b.record:SetTextColor(unpack(best==50 and gold or muted))
             highlight(b,n==id)
         end
@@ -373,26 +390,26 @@ local function buildSelector(content)
         local y=(zone.room-1)*512
         room:SetTexCoord(0,.75,y/2048,(y+226)/2048)
         D.pose(portrait,zone[15].model,0,1)
-        name:SetText(zone.name)
-        classes:SetText(id==1 and "5 个初始职业" or "全部 9 个职业")
+        name:SetText(L(zone.name))
+        classes:SetText(L(id==1 and "5 个初始职业" or "全部 9 个职业"))
         local function describe(label,tip,wave,unit)
             local ability=D.abilities[unit.skill]
-            label:SetText(wave.." 波   "..unit[1].."   ·   "..ability[1])
-            tip:SetText(ability[2].."，"..(wave==25 and "带领 12 名部下" or "分两次召集亲卫"))
+            label:SetText(L("%d 波   %s   ·   %s",wave,L(unit[1]),L(ability[1])))
+            tip:SetText(L(wave==25 and "%s，带领 12 名部下" or "%s，分两次召集亲卫",L(ability[2])))
         end
         describe(mid,midTip,25,zone[16])
         describe(final,finalTip,50,zone[15])
         newRun.confirmed=false
-        newRun.label:SetText("进入副本")
-        confirm:SetText(id==1 and "从第 2 个地下城起，开放圣骑士、萨满、术士和德鲁伊。" or
-            "常见敌人    "..D.enemies[zone.first][1].."    ·    "..D.enemies[zone.second][1])
+        newRun.label:SetText(L("进入副本"))
+        confirm:SetText(id==1 and L("从第 2 个地下城起，开放圣骑士、萨满、术士和德鲁伊。") or
+            L("常见敌人    %s    ·    %s",L(D.enemies[zone.first][1]),L(D.enemies[zone.second][1])))
     end
     newRun=button(selector,337,408,220,50,"进入副本",function(self)
         local save=WipeLiteDB.run
         if save and not self.confirmed then
             self.confirmed=true
-            self.label:SetText("确认重新开始")
-            confirm:SetText("将替换「"..D.zones[save.zone or 1].name.."」第 "..save.wave.." 波的进度。")
+            self.label:SetText(L("确认重新开始"))
+            confirm:SetText(L("将替换「%s」第 %d 波的进度。",L(D.zones[save.zone or 1].name),save.wave))
             return
         end
         menu:Hide()
@@ -423,12 +440,22 @@ function W.showMenu(page)
         selectZone(selected)
         selector:Show()
     else
-        primaryButton.label:SetText(WipeLiteDB.run and "继续游戏" or "开始新游戏")
+        primaryButton.label:SetText(L(WipeLiteDB.run and "继续游戏" or "开始新游戏"))
         primaryButton:SetPoint("TOPLEFT",210,WipeLiteDB.run and -221 or -262)
         if WipeLiteDB.run then startButton:Show() else startButton:Hide() end
         landing:Show()
     end
     menu:Show()
+end
+
+function W.refreshLanguage()
+    highlightLanguage()
+    if menu then
+        primaryButton.label:SetText(L(WipeLiteDB.run and "继续游戏" or "开始新游戏"))
+        if selector:IsShown() then selectZone(selected) end
+    end
+    W.refreshRaidLanguage()
+    W.refreshSandboxLanguage()
 end
 
 local loader=CreateFrame("Frame")
@@ -454,6 +481,7 @@ loader:SetScript("OnEvent",function(self,event,name)
     if not W.battle(WipeLiteDB.layout) then WipeLiteDB.layout=W.sample() end
     if type(WipeLiteDB.settings)~="table" then WipeLiteDB.settings={} end
     settings=WipeLiteDB.settings
+    if not W.setLanguage(settings.language) then W.setLanguage("auto") end
     sounds.start=openings[settings.startKit] or openings[defaultStartKit]
     settings.showMinimap=settings.showMinimap~=false
     settings.angle=(tonumber(settings.angle) or defaultAngle)%360
@@ -462,6 +490,10 @@ loader:SetScript("OnEvent",function(self,event,name)
     SlashCmdList.WIPELITE=function(msg)
         local cmd,arg,choice=(msg or ""):lower():match("^%s*(%S*)%s*(%S*)%s*(%S*)")
         if cmd=="settings" or cmd=="设置" then W.showMenu("settings")
+        elseif cmd=="lang" then
+            if not W.setLanguage(arg) then
+                print(prefix.."/wipel lang [auto / en / ko / zh]  ("..W.language..")")
+            end
         elseif cmd=="sound" then soundCommand(arg,choice)
         elseif cmd=="minimap" then toggleButton()
         elseif cmd=="sandbox" then
@@ -472,5 +504,5 @@ loader:SetScript("OnEvent",function(self,event,name)
     end
     createMapButton()
     self:RegisterEvent("PLAYER_LOGIN")
-    print(prefix.."输入 /wipel 打开主菜单")
+    print(prefix..L("输入 /wipel 打开主菜单"))
 end)
