@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local addon, W = ...
 local data = W.spum
 local sheet = "Interface\\AddOns\\"..addon.."\\Media\\SpumParts.tga"

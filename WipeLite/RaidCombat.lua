@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local _,W=...
 local D=W.raid
 local min,max,floor,ceil=math.min,math.max,math.floor,math.ceil

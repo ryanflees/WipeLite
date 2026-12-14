@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local _,W=...
 local D={classes={},cards={},pool={},order={1,6,3,5,2,8,7,9,4}}
 W.raid=D

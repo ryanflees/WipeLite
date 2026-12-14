@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local addon,W=...
 local D,ui,L=W.raid,W.ui,W.L
 local text,place,button,bar=ui.text,ui.place,ui.button,D.bar

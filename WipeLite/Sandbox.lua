@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local addon, W = ...
 local folder = "Interface\\AddOns\\"..addon.."\\Media\\"
 local units, effects = folder.."SpumParts.tga", folder.."Effects.tga"

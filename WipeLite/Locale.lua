@@ -1,3 +1,10 @@
+-- One More Wipe : Lite
+-- Author: Lulucat
+-- NGA ID: ryanflees
+-- Copyright (c) 2026 Lulucat
+-- https://github.com/ryanflees/WipeLite
+-- SPDX-License-Identifier: MIT
+
 local _,W=...
 -- The original strings double as the Simplified Chinese catalog. Keep all
 -- simulation data and save keys independent of the selected language.
