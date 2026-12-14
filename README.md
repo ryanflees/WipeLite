@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.15** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.16** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -101,7 +101,7 @@ Allied health bars match the class colors in the raid grid. Regular enemies have
 
 Start at D01. **Clear wave 50 to unlock the next dungeon** in order through D20. You can replay unlocked dungeons and preview the bosses of locked ones.
 
-The dungeon preview shows a stat multiplier. An unmodified Frostbolt against a target with no damage reduction deals 34 damage in D01 and 500 in D20. Health, damage, healing, shields and flat upgrades scale together on both sides, preserving the original difficulty curve.
+The dungeon preview shows a stat multiplier. An unmodified Frostbolt against a target with no damage reduction deals 34 damage in D01 and 500 in D20. Health, damage, healing, shields and flat upgrades scale together on both sides. Enemy health and attack bonuses stop increasing at D02. Later dungeons have different enemy lineups and boss abilities.
 
 <p align="center">
   <img src="docs/screenshots/campaign-en.png" width="610" alt="Two cleared dungeons, wave 27 reached in D03 and two locked dungeons"><br>

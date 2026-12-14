@@ -109,9 +109,9 @@ end
 local function spawn(b,n)
     local red,w=b.red,b.wave
     local hp,power=D.enemyStats(w)
-    local depth=b.zone.depth
-    local scale=depth*(w-1)/49
-    hp,power=hp*(1+.18*scale),power*(1+.13*scale)
+    local difficulty=b.zone.difficulty
+    local bonus=difficulty*(w-1)/49
+    hp,power=hp*(1+.18*bonus),power*(1+.13*bonus)
     for k=1,n do
         b.spawned=b.spawned+1
         local id=D.enemy(w,b.spawned,b.zone)
@@ -119,7 +119,7 @@ local function spawn(b,n)
         local u=red.units[red.size]
         local boss=D.enemies[id].boss
         if boss then
-            reset(u,id,boss.hp*(1+.16*depth),boss.power*(1+.12*depth),15,b.tick)
+            reset(u,id,boss.hp*(1+.16*difficulty),boss.power*(1+.12*difficulty),15,b.tick)
             u.encounter=b.zone[id]
             u.model=u.encounter.model
             u.a,u.b=35,65
@@ -592,7 +592,7 @@ local function bossCast(b,u,t,v,key,p)
         area(b,u,t,6,p*.65,3,nil,nil,freeze)
     elseif key=="fire" then
         cue(b,"rain")
-        area(b,u,t,6,p*.95,2)
+        area(b,u,t,6,p*.65,2)
     elseif key=="bolt" then
         cue(b,"chain")
         area(b,u,t,5,p*.85,"thunder",5)

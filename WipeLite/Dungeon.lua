@@ -346,8 +346,9 @@ D.zones={}
 local function zone(name,room,r,g,b,first,second,mini,mModel,mSkill,final,fModel,fSkill)
     local id=#D.zones+1
     local z={id=id,classLimit=id==1 and 5 or #D.classes,name=name,room=room,tint={r,g,b},first=first,second=second}
-    z.depth=(id-1)/19
-    z.scale=pointScale(z.depth)
+    -- Both sides gain points through D20. Enemy-only bonuses stop at D2.
+    z.scale=pointScale((id-1)/19)
+    z.difficulty=id==1 and 0 or 1/19
     z[16]={mini,D.abilities[mSkill][1],model=mModel,skill=mSkill,extra="spin"}
     z[15]={final,D.abilities[fSkill][1],model=fModel,skill=fSkill,extra=id==1 and "spin" or mSkill}
     D.zones[id]=z
