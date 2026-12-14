@@ -339,6 +339,7 @@ end
 local numbers,numberLayer={},nil
 local lifetime=.6
 local limit=40
+local suspended=false
 D.numberCount,D.numberTime=0,0
 local function reserveNumber()
     local label=ui.text(numberLayer,0,0,72,22,"",gold,"GameFontNormalLarge")
@@ -372,7 +373,7 @@ function D.configureNumbers()
     if numberLayer then
         local capacity=limit==math.huge and 40 or limit
         while #numbers<capacity do reserveNumber() end
-        if D.current then D.current.numbers=limit>0 and floatNumber or nil end
+        if D.current then D.current.numbers=not suspended and limit>0 and floatNumber or nil end
     end
 end
 local function drawNumbers()
@@ -429,11 +430,12 @@ function D.makeScene(board)
         rain[i]={pic=pic}
     end
 end
-function D.resetView(b)
+function D.resetView(b,hidden)
+    suspended=hidden
     while D.numberCount>0 do recycle(D.numberCount) end
     D.numberTime=0
     D.current=b
-    if b then b.numbers=limit>0 and floatNumber or nil end
+    if b then b.numbers=not suspended and limit>0 and floatNumber or nil end
     previousEnemies=0
     for _,a in ipairs(rings) do a.start=nil; a.pic:Hide() end
     for _,f in ipairs(actors) do f:Hide(); f.born=nil end

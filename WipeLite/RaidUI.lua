@@ -358,9 +358,9 @@ local function sample(self,dt)
 end
 
 local function syncUpdates()
-    local active=window:IsShown() and not folded and battle and not paused and
-        (run.phase=="battle" or run.phase=="result" or linger<10)
-    local enabled=WipeLiteDB.settings.performance and battle and run.phase=="battle"
+    local active=window:IsShown() and battle and not paused and
+        (run.phase=="battle" or run.phase=="result" or (not folded and linger<10))
+    local enabled=not folded and WipeLiteDB.settings.performance and battle and run.phase=="battle"
     tick=enabled and timedTick or D.tick
     if enabled then profileFrame:Show() else profileFrame:Hide() end
     window:SetScript("OnUpdate",active and (enabled and sample or update) or nil)
@@ -368,9 +368,27 @@ end
 
 local function foldCaption()
     foldButton.label:SetText(L(folded and "展开" or "折叠"))
-    if folded then
-        foldInfo:SetText(L(run.zone.name).."   ·   "..L("第 %d / 50 波",run.wave))
+    if not folded then return end
+    local state=run.phase
+    local prefix=L(run.zone.name).."   ·   "
+    if finished() or state=="result" and not paused then
+        local result=state=="victory" and L("%s通关",L(run.zone.name)) or
+            prefix..L(state=="wipe" and "第 %d 波团队覆灭" or "第 %d 波胜利",run.wave)
+        foldInfo:SetText(result)
+        return
     end
+    local status
+    if paused then
+        status=L(state=="result" and "结算已暂停" or "已暂停")
+    elseif state=="battle" then
+        foldInfo.left=battle.total-battle.killed
+        status=L("自动战斗中").."   ·   "..L("%dx 倍速",speed).."   ·   "..L("本波剩余  %d",foldInfo.left)
+    elseif state=="draft" then
+        status=L("选择技能或天赋   ·   第 %d 次",#run.history+1)
+    else
+        status=L(state=="enhance" and "强化队员" or "招募队员")
+    end
+    foldInfo:SetText(prefix..L("第 %d / 50 波",run.wave).."   ·   "..status)
 end
 
 local function setFolded(value)
@@ -393,8 +411,16 @@ local function setFolded(value)
         window:SetSize(window.fullWidth,window.fullHeight)
         frame:Show()
     end
-    foldCaption()
-    syncUpdates()
+    -- Keep the simulation and sound callback alive. Discard transient visuals
+    -- so restoring the board never replays effects from earlier ticks.
+    if battle and not paused then
+        battle.effect=not folded and D.impact or nil
+        D.resetView(battle,folded)
+        if folded and battle.result then linger=10 end
+        if not folded then D.render(battle,battle.tick+(battle.result and linger or elapsed*10)) end
+    end
+    if WipeLiteDB.settings.performance then W.applyProfile() end
+    refresh()
 end
 
 local function makeFoldButton()
@@ -428,6 +454,11 @@ function W.applyProfile()
 end
 
 refresh=function()
+    foldCaption()
+    if folded then
+        syncUpdates()
+        return
+    end
     local state=run.phase
     local done=finished()
     local result=done or state=="result"
@@ -489,13 +520,13 @@ enter=function()
     end
     elapsed,paint,delay,paused=0,0,0,false
     linger=0
-    battle=run.phase=="battle" and D.start(run,D.impact,W.raidSound) or nil
+    battle=run.phase=="battle" and D.start(run,not folded and D.impact or nil,W.raidSound) or nil
     for i=#run.party+1,D.raidCap do grid(i,nil,nil) end
     WipeLiteDB.run=run.save
-    D.resetView(battle)
+    D.resetView(battle,folded)
     if battle and WipeLiteDB.settings.performance then W.applyProfile() end
     if battle then
-        D.render(battle,0)
+        if not folded then D.render(battle,0) end
         W.raidSound("start")
     end
     refresh()
@@ -503,7 +534,7 @@ end
 update=function(_,dt)
     if D.numberCount>0 then D.numberTime=D.numberTime+dt end
     -- Play out the last swing, hit and death without advancing the simulation.
-    if battle.result and linger<10 then
+    if not folded and battle.result and linger<10 then
         paint=paint+dt
         if paint>=.05 then
             linger=min(10,linger+paint*10)
@@ -541,10 +572,15 @@ update=function(_,dt)
                 run.save.wave=run.wave+1
             end
             paint=0
-            D.render(battle,battle.tick)
+            if folded then linger=10 else D.render(battle,battle.tick) end
             refresh()
             return
         end
+    end
+    if folded then
+        paint=0
+        if foldInfo.left~=battle.total-battle.killed then foldCaption() end
+        return
     end
     if paint>=1/20 then
         paint=paint%(1/20)
@@ -612,7 +648,6 @@ end
 function W.refreshRaidLanguage()
     if not run or not window then return end
     if WipeLiteDB.settings.performance then W.applyProfile() end
-    foldCaption()
     zoneTitle:SetText(L(run.zone.name))
     remaining.left,pullLabel.count,boss.id,notice.msg=nil,nil,nil,nil
     refresh()

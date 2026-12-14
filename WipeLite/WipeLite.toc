@@ -4,7 +4,7 @@
 ## Notes-koKR: 미니맵 버튼을 클릭하거나 /wipel 명령어로 메인 메뉴를 여세요.
 ## Notes-zhTW: 點擊小地圖按鈕或輸入 /wipel 開啟主選單。
 ## Notes-zhCN: 点击小地图按钮或输入 /wipel 打开主菜单。
-## Version: 0.5.11
+## Version: 0.5.12
 ## SavedVariables: WipeLiteDB
 Locale.lua
 Combat.lua
