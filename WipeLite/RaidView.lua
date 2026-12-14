@@ -181,6 +181,9 @@ end
 -- Consecration is a single ground decal per cast, independent of the five
 -- impact slots. Nearby casts refresh a ring instead of stacking brightness.
 local rings={}
+local function ringAlpha(age)
+    return .40*min(.25+age*.375,1,(10-age)/8)
+end
 local function consecrate(u,tick)
     local x,y=D.location(u,tick)
     local slot
@@ -196,7 +199,7 @@ local function consecrate(u,tick)
     if not slot then return end
     slot.start,slot.x,slot.y=tick,x,y
     ui.groundImage(slot.pic,"consecrate",x-88,y-48,176,96,768,448)
-    slot.pic:SetAlpha(.25)
+    slot.pic:SetAlpha(ringAlpha(0))
     slot.pic:Show()
 end
 local function ground(t)
@@ -208,7 +211,7 @@ local function ground(t)
                 a.start=nil
                 a.pic:Hide()
             else
-                a.pic:SetAlpha(.84*min(.3+age*.7,1,(10-age)/7))
+                a.pic:SetAlpha(ringAlpha(age))
             end
         end
     end
