@@ -86,6 +86,12 @@ card("roots",9,"纠缠根须","每 6 秒可用愤怒缠住非首领 2 秒。",33
 card("balance",9,"自然平衡","德鲁伊的伤害和治疗提高 18%。",5176,false,3)
 card("growth",9,"强化回春术","回春术同时施加给另一名伤员。",17111,"rejuv")
 
+-- These two mutually exclusive raid talents share a scheduled draft.
+-- Keep them outside the original random pool so saved choices replay exactly.
+local regularCount=#D.pool
+card("gamble",0,"孤注一掷","全团伤害 +25%，最大生命 −15%。与稳扎稳打互斥。",1719,false,1)
+card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。与孤注一掷互斥。",71,false,1)
+
 -- Stable offers across reloads. Only player choices and the wave need saving.
 local function draw(r,n)
     r.random=r.random*16807%2147483647
@@ -139,7 +145,8 @@ local function offer(r,phase)
         enhanceOffers(r)
     elseif phase=="draft" then
         local spells,talents={},{}
-        for _,key in ipairs(D.pool) do
+        for j=1,regularCount do
+            local key=D.pool[j]
             local c=D.cards[key]
             if not r.save.missing[key] and (c.id==0 or r.count[c.id]>0) and (r.learned[key] or 0)<c.cap
                 and (not c.requires or r.learned[c.requires]) then
@@ -151,6 +158,12 @@ local function offer(r,phase)
             local spell=i==1 and #spells>0 or i==2 and #talents==0
                 or i==3 and draw(r,#spells+#talents)<=#spells
             o[i]=take(r,spell and spells or talents)
+        end
+        -- After waves 10 and 20, retain the usual first offer (prefer a
+        -- spell). No extra rolls, and no repeat after either talent is taken.
+        if (r.wave==11 or r.wave==21) and r.wave>=r.save.tradeoffsFrom
+            and not r.learned.gamble and not r.learned.steady then
+            o[2],o[3]="gamble","steady"
         end
         for i=3,2,-1 do local j=draw(r,i); o[i],o[j]=o[j],o[i] end
     end
@@ -189,7 +202,7 @@ end
 
 function D.new(seed,missing,zoneId)
     local zone=D.zones[zoneId or 1]
-    local r={zone=zone,classLimit=zone.classLimit,save={version=3,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
+    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
         party={},count={0,0,0,0,0,0,0,0,0},learned={},history={},rolls={},bonus={}}
     offer(r,"recruit")
     return r
@@ -254,6 +267,10 @@ function D.restore(s)
     end
     if s.version==3 and not valid(s.zone,#D.zones) then return end
     local r=D.new(s.seed,s.missing,s.version==3 and s.zone or 1)
+    -- Saves only contain pick indices. Do not change any draft that an
+    -- older build has already dealt, including the one still on screen.
+    if s.tradeoffsFrom~=nil and not valid(s.tradeoffsFrom,s.wave+1) then return end
+    r.save.tradeoffsFrom=s.tradeoffsFrom or s.wave+1
     -- Replay the old prefix with its original offers, then switch schedules
     -- exactly once. Preserve the original pick history across future reloads.
     if s.version==1 or s.legacyWave then

@@ -188,11 +188,22 @@ function D.start(r,effect,sound)
     local b,s=battle,r.learned
     b.sound,b.contact,b.zone=sound,nil,r.zone
     b.scale=r.zone.scale
+    -- Only outgoing damage and max HP change. Keep healing and absorbs
+    -- based on unmodified spell power, including for future recruits.
+    local vitality=s.gamble and .85 or s.steady and 1.25 or 1
+    local damage=s.gamble and 1.25 or s.steady and .90 or 1
+    b.damageFactor=(1+.1*(s.power or 0))*damage
     b.numbers=nil
     b.tick,b.wave,b.result,b.effect,b.skills=0,r.wave,nil,effect,s
     b.total,b.spawned,b.killed=D.total(r.wave),0,0
     b.pull,b.pulls=0,D.pullCount(r.wave)
     b.message,b.messageUntil,b.rage=nil,0,false
+    -- From D3 onwards leave a healing window between the two specials,
+    -- even when enrage shortens the boss's normal attack interval.
+    local later=r.zone.id>=3
+    b.specialGap=later and 20 or 0
+    b.rageMultiplier=later and 1.15 or 1.30
+    b.spinFactor=later and .42 or .62
     b.red.size,b.blue.size,b.alive=0,0,#r.party
     for i=1,#D.classes do
         local stat=b.stats[i]
@@ -205,13 +216,13 @@ function D.start(r,effect,sound)
             local u=b.blue.units[b.blue.size]
             local bonus=r.bonus[b.blue.size]
             local base=c.power+(bonus and bonus.power or 0)
-            local power=base*(1+.1*(s.power or 0))
+            local power=base*b.damageFactor
             if id==3 then power=power*(1+.15*(s.combo or 0)) end
             if id==5 then power=power*(1+.2*(s.aim or 0)) end
             local rank=id==7 and s.tides or id==8 and s.ruin or id==9 and s.balance or 0
             local hp=(c.hp+(bonus and bonus.hp or 0))*(1+.12*(s.life or 0))
             if id==6 then hp=hp*(1+.18*(s.devotion or 0)) end
-            reset(u,id,hp,power*(1+.18*rank),
+            reset(u,id,hp*vitality,power*(1+.18*rank),
                 max(1,floor(.5+c.delay/(1+.1*(s.haste or 0)))),0)
             u.shield=D.cards.guard.points*(s.guard or 0)*b.scale
             u.armor=(1-.05*(s.resolve or 0))*(id==1 and .75*(1-.1*(s.armor or 0)) or id==6 and .78 or 1)
@@ -477,7 +488,7 @@ local function actHero(b,u,t)
         local ally=team.hurt[1]
         if s.blast and now>=u.c and (n==0 or ally.hp>ally.maxhp*.75) then
             u.c,u.special=now+35,true
-            shoot(b,u,v,(D.cards.blast.points+u.spellBonus)*(1+.1*(s.power or 0)),3)
+            shoot(b,u,v,(D.cards.blast.points+u.spellBonus)*b.damageFactor,3)
         elseif n==0 then
             u.action=now+3
             return
@@ -583,7 +594,7 @@ local function bossCast(b,u,t,v,key,p)
     announce(b,D.abilities[key][1])
     if key=="spin" then
         cue(b,"whirl")
-        area(b,u,t,D.raidCap,p*.62,1)
+        area(b,u,t,D.raidCap,p*b.spinFactor,1)
     elseif key=="crush" then
         cue(b,"crush")
         hit(b,u,v,p*1.8,2,5,"crush")
@@ -646,13 +657,15 @@ local function actEnemy(b,u,t)
     if u.boss then
         if u.hp<.3*u.maxhp then
             if not b.rage then b.rage=true; announce(b,"狂暴"); cue(b,"rage") end
-            delay,p=10,p*1.3
+            delay,p=10,p*b.rageMultiplier
         end
         if now>=u.b then
             u.b=now+65
+            u.a=max(u.a,now+b.specialGap)
             bossCast(b,u,t,v,u.encounter.extra,p)
         elseif now>=u.a then
             u.a=now+45
+            u.b=max(u.b,now+b.specialGap)
             bossCast(b,u,t,v,u.encounter.skill,p)
         else hit(b,u,v,p,1) end
     elseif id==14 and b.red.injured>0 and now<600 then
