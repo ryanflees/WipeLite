@@ -25,6 +25,11 @@
   <a href="https://github.com/ryanflees/WipeLite/issues">Report an issue</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/battle-en.png" width="920" alt="A full raid fights the Bladesmith in Ember Citadel"><br>
+  <em>Gameplay preview · Ember Citadel, wave 25 · 20 raiders against the Bladesmith</em>
+</p>
+
 Waiting for a queue to pop, a flight to land, or that last raider to log in? Lead a raid of your own.
 
 In **One More Wipe : Lite**, every draft gives you three choices. Do you recruit a Priest to keep your tanks alive, or take another Mage and hope Blizzard comes up in the next draft? Your raiders handle positioning, casting, and combat. Close the window to pause, then choose **Continue** when you're ready to jump back in.
@@ -33,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.2** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.3** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -57,7 +62,13 @@ _forever_/
 
 ## How to play
 
-Choose **New Game**, select a dungeon, then click **Enter Dungeon**. Start with **D01 The Lost Mine** for a five-class roster. To try all nine classes, go straight to **D02 Frostbone Crypt**.
+Choose **New Game → D01 The Lost Mine → Enter Dungeon**. You start with five classes. Clear all 50 waves to unlock **D02 Frostbone Crypt**, where all nine classes join the recruitment pool.
+
+| Pick a skill or talent | Watch your raid fight |
+| :---: | :---: |
+| [![Pick a skill or talent](docs/screenshots/draft.png)](docs/screenshots/draft.png) | [![Watch your raid fight](docs/screenshots/combat.png)](docs/screenshots/combat.png) |
+
+*In-game screenshots from an earlier build on the Chinese WoW client. Click either image to enlarge it.*
 
 | When | What happens |
 | --- | --- |
@@ -82,7 +93,12 @@ When an ally needs healing, each Shaman and Druid has a 50% chance to heal inste
 
 ### Dungeons and saves
 
-The dungeon selector groups the 20 dungeons into four chapters.
+Start at D01. **Clear wave 50 to unlock the next dungeon** in order through D20. You can replay unlocked dungeons and preview the bosses of locked ones.
+
+<p align="center">
+  <img src="docs/screenshots/campaign-en.png" width="610" alt="Two cleared dungeons, wave 27 reached in D03 and two locked dungeons"><br>
+  <em>Dungeon selector preview · Records and boss abilities</em>
+</p>
 
 | Chapter | Dungeons in menu order |
 | --- | --- |
@@ -91,7 +107,9 @@ The dungeon selector groups the 20 dungeons into four chapters.
 | D11–15 · Rival Kings | Goldsworn Abbey, Anvildeep Forge, Crimson Halls, Court of Storms, Frostcrown Keep |
 | D16–20 · Long Night | Venomscale Canals, Sunfall Bastion, Ashen Spire, Evernight Rift, Starfall Throne |
 
-Each dungeon tracks the highest wave you've cleared. **All dungeons share one active save.** Starting another run prompts you to confirm before replacing it. If you reload the UI or log back in during a fight, the unfinished wave restarts from the beginning.
+**Characters on the same WoW account share unlocks, best waves and one active run on this installation.** Switch characters and choose **Continue** to pick up where you left off. If you log out or reload during combat, the current wave restarts. Starting a new run asks for confirmation before replacing your save.
+
+You can finish an older save in a locked dungeon. Previous clears still count once you clear the preceding dungeons.
 
 ## Commands
 

@@ -175,6 +175,15 @@ local function unavailable()
     end
     return missing
 end
+-- Unlocks are derived from account records. Earlier releases allowed any
+-- dungeon, so keep out-of-order clears without skipping unfinished dungeons.
+function D.unlockedThrough(best)
+    for i=1,#D.zones-1 do
+        if best[i]~=50 then return i end
+    end
+    return #D.zones
+end
+
 function D.new(seed,missing,zoneId)
     local zone=D.zones[zoneId or 1]
     local r={zone=zone,classLimit=zone.classLimit,save={version=3,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},

@@ -73,14 +73,14 @@ local function roster()
     memberFocus:Hide()
     bar(side,9,149,186,1,edge)
     text(side,10,151,70,26,"职业",muted,nil,"LEFT")
-    text(side,82,151,50,26,"伤害",muted,nil,"RIGHT")
-    text(side,137,151,56,26,"治疗量",muted,nil,"RIGHT")
+    text(side,91,151,50,26,"伤害",muted,nil,"RIGHT")
+    text(side,143,151,50,26,"治疗量",muted,nil,"RIGHT")
     for j,id in ipairs(D.order) do
         local row=place(CreateFrame("Button",nil,side),9,177+(j-1)*24,186,24)
         row.class=id
-        row.title=text(row,1,0,82,24,"",D.classes[id].color,nil,"LEFT")
-        row.damage=text(row,83,0,40,24,"",cream,nil,"RIGHT")
-        row.heal=text(row,126,0,58,24,"",green,nil,"RIGHT")
+        row.title=text(row,1,0,82,24,"",D.classes[id].color,"GameFontNormalSmall","LEFT")
+        row.damage=text(row,83,0,49,24,"",cream,"GameFontNormalSmall","RIGHT")
+        row.heal=text(row,135,0,49,24,"",green,"GameFontNormalSmall","RIGHT")
         row:SetScript("OnEnter",tooltip)
         row:SetScript("OnLeave",leave)
         stats[id]=row
@@ -328,7 +328,10 @@ refresh=function()
         summary:SetText(L("%s  ·  存活 %d / %d",title,battle.alive,#run.party))
         summary:SetTextColor(unpack(state=="wipe" and red or gold))
     else banner:Hide() end
-    if paused or state=="result" then
+    if state=="victory" and run.unlocked then
+        statusText:SetText(L("已解锁 D%02d",run.unlocked))
+        status:Show()
+    elseif paused or state=="result" then
         statusText:SetText(L(paused and (result and "结算已暂停" or "已暂停") or "下一波全员恢复满血"))
         status:Show()
     else status:Hide() end
@@ -347,7 +350,7 @@ refresh=function()
     total.label:SetText(L("全团天赋   × %d",n))
     for id=1,run.classLimit do
         local row=stats[id]
-        row.title:SetText(L(D.classes[id].name).." × "..run.count[id])
+        row.title:SetText(L(D.classes[id].name).." ×"..run.count[id])
         row:SetAlpha(run.count[id]>0 and 1 or .45)
     end
     hud()
@@ -365,8 +368,8 @@ enter=function()
             if id<=run.classLimit then
                 place(row,9,177+j*h,186,h)
                 row.title:SetSize(82,h)
-                row.damage:SetSize(40,h)
-                row.heal:SetSize(58,h)
+                row.damage:SetSize(49,h)
+                row.heal:SetSize(49,h)
                 row:Show()
                 j=j+1
             else row:Hide() end
@@ -410,7 +413,10 @@ update=function(_,dt)
         if battle.result then
             W.raidSound(battle.result=="wipe" and "defeat" or run.wave==50 and "victory" or "win")
             if battle.result=="win" then
-                WipeLiteDB.best[run.zone.id]=max(WipeLiteDB.best[run.zone.id] or 0,run.wave)
+                local best,id=WipeLiteDB.best,run.zone.id
+                local unlock=run.wave==50 and id<#D.zones and best[id]~=50 and id==D.unlockedThrough(best)
+                best[id]=max(best[id] or 0,run.wave)
+                if unlock then run.unlocked=D.unlockedThrough(best) end
             end
             if battle.result=="wipe" or run.wave==50 then
                 run.phase=battle.result=="wipe" and "wipe" or "victory"
@@ -490,6 +496,8 @@ function W.hideRaid()
     if window and window:IsShown() then window:Hide(); return true end
 end
 function W.openRaid(resume,zoneId)
+    -- Old saves remain resumable even if a previous dungeon is unfinished.
+    if not resume and (not D.zones[zoneId or 1] or (zoneId or 1)>D.unlockedThrough(WipeLiteDB.best)) then return end
     if not window then create() end
     if not resume then
         run=D.new(math.random(1,1000000000),nil,zoneId)

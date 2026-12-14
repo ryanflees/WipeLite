@@ -328,7 +328,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.2",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.3",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -374,6 +374,7 @@ local function buildSelector(content)
     selectZone=function(id)
         local zone=D.zones[id]
         selected=id
+        local unlocked=D.unlockedThrough(WipeLiteDB.best)
         local chapter=math.ceil(id/5)
         for i,b in ipairs(tabs) do highlight(b,i==chapter) end
         for i,b in ipairs(rows) do
@@ -381,8 +382,9 @@ local function buildSelector(content)
             local best=WipeLiteDB.best[n] or 0
             b.zoneId=n
             b.label:SetText(("D%02d   %s"):format(n,L(D.zones[n].name)))
-            b.record:SetText(best==50 and L("通关") or best>0 and L("%d 波",best) or "–")
-            b.record:SetTextColor(unpack(best==50 and gold or muted))
+            b:SetAlpha((n<=unlocked or n==id) and 1 or .6)
+            b.record:SetText(n>unlocked and L("锁定") or best==50 and L("通关") or best>0 and L("%d 波",best) or "–")
+            b.record:SetTextColor(unpack(n<=unlocked and best==50 and gold or muted))
             highlight(b,n==id)
         end
         D.room(room,zone)
@@ -400,11 +402,20 @@ local function buildSelector(content)
         describe(mid,midTip,25,zone[16])
         describe(final,finalTip,50,zone[15])
         newRun.confirmed=false
+        local available=id<=unlocked
+        newRun:SetEnabled(available)
+        newRun:SetAlpha(available and 1 or .5)
+        if not available then
+            newRun.label:SetText(L("尚未解锁"))
+            confirm:SetText(L("依次通关至 D%02d「%s」后解锁。",id-1,L(D.zones[id-1].name)))
+            return
+        end
         newRun.label:SetText(L("进入副本"))
         confirm:SetText(id==1 and L("从第 2 个地下城起，开放圣骑士、萨满、术士和德鲁伊。") or
             L("常见敌人    %s    ·    %s",L(D.enemies[zone.first][1]),L(D.enemies[zone.second][1])))
     end
     newRun=button(selector,337,408,220,50,"进入副本",function(self)
+        if selected>D.unlockedThrough(WipeLiteDB.best) then return end
         local save=WipeLiteDB.run
         if save and not self.confirmed then
             self.confirmed=true
@@ -437,7 +448,7 @@ function W.showMenu(page)
     landing:Hide(); options:Hide(); selector:Hide()
     if page=="settings" then options:Show()
     elseif page=="dungeon" then
-        selectZone(selected)
+        selectZone(W.raid.unlockedThrough(WipeLiteDB.best))
         selector:Show()
     else
         primaryButton.label:SetText(L(WipeLiteDB.run and "继续游戏" or "开始新游戏"))
@@ -477,7 +488,6 @@ loader:SetScript("OnEvent",function(self,event,name)
         if type(n)~="number" or n<1 or n>50 or n~=math.floor(n) then WipeLiteDB.best[i]=nil end
     end
     if not W.raid.restore(WipeLiteDB.run) then WipeLiteDB.run=nil end
-    selected=WipeLiteDB.run and WipeLiteDB.run.zone or 1
     if not W.battle(WipeLiteDB.layout) then WipeLiteDB.layout=W.sample() end
     if type(WipeLiteDB.settings)~="table" then WipeLiteDB.settings={} end
     settings=WipeLiteDB.settings
