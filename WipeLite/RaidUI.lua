@@ -35,6 +35,10 @@ local memberFocus,map,zoneTitle
 local speed,paused,elapsed,paint,delay=1,false,0,0,0
 local linger=0
 local enter,refresh,update,lastHudTick
+local function cardTip(item)
+    if item.points then return L(item.tip,floor(item.points*run.zone.scale+.5)) end
+    return L(item.tip)
+end
 local function tooltip(self)
     local id=self.class
     local c=D.classes[id]
@@ -47,7 +51,7 @@ local function tooltip(self)
         local entry=D.cards[key]
         if entry.id==id and run.learned[key] then
             local n=run.learned[key]
-            GameTooltip:AddLine(iconText(entry)..L(entry.name)..(n>1 and " × "..n or "").."   "..L(entry.tip),.87,.84,.7,true)
+            GameTooltip:AddLine(iconText(entry)..L(entry.name)..(n>1 and " × "..n or "").."   "..cardTip(entry),.87,.84,.7,true)
         end
     end
     GameTooltip:Show()
@@ -106,6 +110,12 @@ local function grid(i,id,hp,maximum)
         if id and hp==0 then c[j]:Show() else c[j]:Hide() end
     end
 end
+local function totalText(amount)
+    local points=floor(amount+.5)
+    if points==0 then return "–" end
+    if points>=100000 then return floor(points/1000+.5).."k" end
+    return tostring(points)
+end
 local function updateGrid()
     if battle then
         for i=1,battle.blue.size do
@@ -128,8 +138,8 @@ local function updateGrid()
         local row=stats[id]
         local s=battle and battle.stats[id]
         local d,h=s and s.damage or 0,s and s.heal or 0
-        if row.d~=d then row.damage:SetText(d>0 and tostring(d) or "–"); row.d=d end
-        if row.h~=h then row.heal:SetText(h>0 and tostring(h) or "–"); row.h=h end
+        if row.d~=d then row.damage:SetText(totalText(d)); row.d=d end
+        if row.h~=h then row.heal:SetText(totalText(h)); row.h=h end
     end
 end
 local function choose(self)
@@ -200,9 +210,12 @@ local function choices()
                 (id==2 or id==4 or spec.caster) and "法术强度" or "攻击强度"
             local suffix=(stat=="crit" or stat=="armor") and "%" or ""
             local old=current and current[stat] or 0
+            local scale=suffix=="" and run.zone.scale or 1
+            -- Round cumulative totals so the advertised increase matches the preview.
+            local before,after=floor(old*scale+.5),floor((old+roll.amount)*scale+.5)
             c.badge:SetText(L("%s  ·  第 %d 行 第 %d 列",L(spec.name),floor((key-1)/5)+1,(key-1)%5+1))
-            c.name:SetText(L(label).." +"..roll.amount..suffix)
-            c.tip:SetText(L("个人%s加成",L(label)).."\n+"..old..suffix.."  →  +"..(old+roll.amount)..suffix)
+            c.name:SetText(L(label).." +"..(after-before)..suffix)
+            c.tip:SetText(L("个人%s加成",L(label)).."\n+"..before..suffix.."  →  +"..after..suffix)
             c.label:SetText(roll.lucky and L("幸运强化") or L("强化"))
         elseif recruit then
             c.badge:SetText(L("%s   ·   已有 %d 人",L(spec.role),run.count[id]))
@@ -212,7 +225,7 @@ local function choices()
         else
             c.badge:SetText(L(spec and spec.name or "全团").."   ·   "..L(item.spell and "技能" or "天赋"))
             c.name:SetText(L(item.name))
-            c.tip:SetText(L(item.tip))
+            c.tip:SetText(cardTip(item))
             local level=(run.learned[key] or 0)+1
             c.label:SetText(item.cap>1 and L("选择").."   "..level.." / "..item.cap or L("选择"))
         end

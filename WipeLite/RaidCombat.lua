@@ -15,8 +15,10 @@ end
 local battle={blue=team(1,D.raidCap),red=team(-1,D.enemyCap),stats={}}
 for i=1,#D.classes do battle.stats[i]={} end
 
+-- Resolve spell coefficients and rounding in base units, then settle both
+-- teams' HP, shields, damage and healing in the same dungeon units.
 local function reset(u,id,hp,power,delay,tick)
-    u.id,u.maxhp,u.power,u.delay=id,floor(hp),power,delay
+    u.id,u.maxhp,u.power,u.delay=id,floor(hp)*battle.scale,power,delay
     u.hp,u.shield,u.armor=u.maxhp,0,1
     u.action=tick+7+u.index%6
     u.death,u.attack,u.special,u.swing=nil,-100,false,nil
@@ -107,7 +109,7 @@ end
 local function spawn(b,n)
     local red,w=b.red,b.wave
     local hp,power=D.enemyStats(w)
-    local depth=(b.zone.id-1)/19
+    local depth=b.zone.depth
     local scale=depth*(w-1)/49
     hp,power=hp*(1+.18*scale),power*(1+.13*scale)
     for k=1,n do
@@ -185,6 +187,7 @@ end
 function D.start(r,effect,sound)
     local b,s=battle,r.learned
     b.sound,b.contact,b.zone=sound,nil,r.zone
+    b.scale=r.zone.scale
     b.numbers=nil
     b.tick,b.wave,b.result,b.effect,b.skills=0,r.wave,nil,effect,s
     b.total,b.spawned,b.killed=D.total(r.wave),0,0
@@ -210,7 +213,7 @@ function D.start(r,effect,sound)
             if id==6 then hp=hp*(1+.18*(s.devotion or 0)) end
             reset(u,id,hp,power*(1+.18*rank),
                 max(1,floor(.5+c.delay/(1+.1*(s.haste or 0)))),0)
-            u.shield=20*(s.guard or 0)
+            u.shield=D.cards.guard.points*(s.guard or 0)*b.scale
             u.armor=(1-.05*(s.resolve or 0))*(id==1 and .75*(1-.1*(s.armor or 0)) or id==6 and .78 or 1)
             u.heal=base*(id==4 and 1+.25*(s.grace or 0) or 1+.18*rank)
             u.choice=(r.save.seed*101+r.wave*65537+u.index*65539)%2147483646+1
@@ -244,7 +247,7 @@ local function hit(b,u,v,amount,fx,stagger,contact)
     end
     if v.id==6 and b.skills.holyShield and tick%60<30 then
         amount=amount*.65
-        local reflect=max(1,floor(v.power*.5*u.armor))
+        local reflect=max(1,floor(v.power*.5*u.armor))*b.scale
         v.stat.damage=v.stat.damage+min(reflect,max(0,u.hp-u.damage))
         u.damage=u.damage+reflect
         cue(b,"block")
@@ -263,7 +266,7 @@ local function hit(b,u,v,amount,fx,stagger,contact)
         u.roll=u.roll*16807%2147483647
         if u.roll%100<u.crit then amount=amount*2 end
     end
-    local damage=max(1,floor(.5+amount*v.armor))
+    local damage=max(1,floor(.5+amount*v.armor))*b.scale
     if u.stat then u.stat.damage=u.stat.damage+min(damage,max(0,v.hp-v.damage)) end
     v.damage=v.damage+damage
     if stagger and tick>=v.slow then
@@ -330,7 +333,7 @@ local function land(b,side)
                             periodic(u,v,b.tick,u.power*(b.skills.decay and .6 or .3))
                             cue(b,"corrupt")
                         end
-                        if b.skills.drain and u.hp>0 and mend(b,u,u,min(dealt,v.hp)*.4) then cue(b,"drain") end
+                        if b.skills.drain and u.hp>0 and mend(b,u,u,min(dealt,v.hp)/b.scale*.4) then cue(b,"drain") end
                     elseif u.rootShot and not v.boss then
                         v.stun=b.tick+20
                         cue(b,"roots")
@@ -350,8 +353,8 @@ local function land(b,side)
     end
 end
 mend=function(b,u,v,amount)
-    local n=min(floor(amount*max(0,min(1,(600-b.tick)/300))),max(0,v.maxhp-v.hp-v.healing))
-    if n<1 then return end
+    local n=min(floor(amount*max(0,min(1,(600-b.tick)/300)))*b.scale,max(0,v.maxhp-v.hp-v.healing))
+    if n<b.scale then return end
     v.healing=v.healing+n
     if u.stat then u.stat.heal=u.stat.heal+n end
     if b.effect then b.effect(u,v,4) end
@@ -474,7 +477,7 @@ local function actHero(b,u,t)
         local ally=team.hurt[1]
         if s.blast and now>=u.c and (n==0 or ally.hp>ally.maxhp*.75) then
             u.c,u.special=now+35,true
-            shoot(b,u,v,(55+u.spellBonus)*(1+.1*(s.power or 0)),3)
+            shoot(b,u,v,(D.cards.blast.points+u.spellBonus)*(1+.1*(s.power or 0)),3)
         elseif n==0 then
             u.action=now+3
             return
@@ -486,7 +489,7 @@ local function actHero(b,u,t)
             end
             if s.shield and now>=u.b and ally.shield+ally.absorb==0 and now<450 then
                 u.b,u.special=now+55,true
-                ally.absorb=(60+u.spellBonus)*(s.ward and 2 or 1)
+                ally.absorb=(D.cards.shield.points+u.spellBonus)*(s.ward and 2 or 1)*b.scale
                 ally.ward=true
                 cue(b,"shield")
             else
@@ -573,7 +576,7 @@ local function poison(b,u,v,p)
 end
 local function siphon(b,u,v,p)
     local damage=hit(b,u,v,p,3)
-    mend(b,u,u,min(v.hp,damage)*2)
+    mend(b,u,u,min(v.hp,damage)/b.scale*2)
 end
 local function bossCast(b,u,t,v,key,p)
     u.special=true
@@ -598,7 +601,7 @@ local function bossCast(b,u,t,v,key,p)
         area(b,u,t,3,p*.75,3,nil,nil,siphon)
     elseif key=="guard" then
         cue(b,"shield")
-        u.absorb=p*7
+        u.absorb=p*7*b.scale
         u.ward=true
     elseif key=="venom" then
         cue(b,"corrupt")
@@ -688,7 +691,7 @@ local function settle(b,side)
         local u=side.units[i]
         if u.hp>0 then
             if u.dotLeft>0 and u.dotNext<=b.tick then
-                local n=max(1,floor(u.dotPower*u.armor+.5))
+                local n=max(1,floor(u.dotPower*u.armor+.5))*b.scale
                 local stats=u.dotSource.stat
                 if stats then stats.damage=stats.damage+min(n,max(0,u.hp-u.damage)) end
                 u.damage=u.damage+n
@@ -703,8 +706,11 @@ local function settle(b,side)
             u.shield=u.shield+u.absorb-absorbed
             -- One number per target and kind per simulation tick, after shields.
             if b.numbers then
-                if u.damage>absorbed then b.numbers(u,min(u.hp+u.healing,u.damage-absorbed),b.tick) end
-                if u.healing>0 then b.numbers(u,-u.healing,b.tick) end
+                if u.damage>absorbed then
+                    local points=floor(min(u.hp+u.healing,u.damage-absorbed)+.5)
+                    if points>0 then b.numbers(u,points,b.tick) end
+                end
+                if u.healing>0 then b.numbers(u,-floor(u.healing+.5),b.tick) end
             end
             if u.shield==0 then u.ward=false end
             if u.damage>0 then u.sleep=0 end

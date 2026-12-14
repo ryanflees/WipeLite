@@ -39,8 +39,10 @@ card("blink",2,"闪现术","受控或被近战击中时解控，降低仇恨 3 �
 card("evis",3,"刺骨","消耗 3 个连击点，额外造成三倍攻击伤害。",2098)
 card("slice",3,"切割","消耗 1 个连击点，接下来 6 秒攻击间隔缩短 30%。",5171)
 card("kidney",3,"肾击","消耗 2 个连击点，击晕非首领目标 2.5 秒。",408)
-card("shield",4,"真言术：盾","给受伤队友施加护盾，吸收 60 点伤害。",17)
-card("blast",4,"心灵震爆","治疗压力较低时攻击敌人，造成 55 点伤害。",8092)
+card("shield",4,"真言术：盾","给受伤队友施加护盾，吸收 %d 点伤害。",17)
+D.cards.shield.points=60
+card("blast",4,"心灵震爆","治疗压力较低时攻击敌人，造成 %d 点伤害。",8092)
+D.cards.blast.points=55
 card("mend",4,"愈合祷言","治疗术额外弹向两名受伤队友，各恢复一半治疗量。",401859)
 card("multi",5,"多重射击","一次射击最多命中 3 个目标，冷却 4 秒。",2643)
 card("slow",5,"震荡射击","每三次射击推迟目标的下一次行动 0.6 秒。",5116)
@@ -59,7 +61,8 @@ card("arrows",5,"更多箭矢","多重射击额外命中 2 个目标。",19461,"
 card("life",0,"强健体魄","全团生命上限提高 12%。",1243,false,5)
 card("power",0,"磨利武器","全团伤害提高 10%。",6673,false,5)
 card("haste",0,"战斗节奏","全团攻击和施法速度提高 10%。",12319,false,5)
-card("guard",0,"加固护甲","每波开始时，全团获得 20 点护盾。",465,false,5)
+card("guard",0,"加固护甲","每波开始时，全团获得 %d 点护盾。",465,false,5)
+D.cards.guard.points=20
 card("resolve",0,"临危不乱","全团受到的伤害降低 5%。",871,false,5)
 
 card("consecrate",6,"奉献","每 5 秒对最多 5 个敌人造成神圣伤害。",26573)
@@ -332,10 +335,19 @@ D.abilities={
     heal={"血祭","恢复自身和受伤部下的生命"},frenzy={"战争狂热","暂时加速全体敌人"},
 }
 D.chapters={"边境烽烟","荒野遗迹","诸王之争","长夜终局"}
+-- Keep base stats and saved picks independent of dungeon progression.
+-- A binary fraction keeps sums of scaled integer hits exact across long fights.
+local finalFrostbolt=500
+local function pointScale(depth)
+    local factor=(finalFrostbolt/D.classes[2].power)^depth
+    return floor(factor*65536+.5)/65536
+end
 D.zones={}
 local function zone(name,room,r,g,b,first,second,mini,mModel,mSkill,final,fModel,fSkill)
     local id=#D.zones+1
     local z={id=id,classLimit=id==1 and 5 or #D.classes,name=name,room=room,tint={r,g,b},first=first,second=second}
+    z.depth=(id-1)/19
+    z.scale=pointScale(z.depth)
     z[16]={mini,D.abilities[mSkill][1],model=mModel,skill=mSkill,extra="spin"}
     z[15]={final,D.abilities[fSkill][1],model=fModel,skill=fSkill,extra=id==1 and "spin" or mSkill}
     D.zones[id]=z
