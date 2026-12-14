@@ -66,7 +66,10 @@ cue("hammer",3329,569344,"制裁之锤",.55)
 cue("consecrate",2562,569763,"奉献",.65)
 cue("lightning",348052,569767,"闪电箭",.3)
 cue("chain",305443,566735,"闪电链",.6)
-cue("nature",2561,569767,"愤怒",.3)
+-- Forever maps Wrath and Lightning Bolt to the same cast file and hit kit.
+-- Use short druid nature variants here, without a looping missile sound.
+cue("nature",230351,1661243,"愤怒",.3)
+cue("wrathhit",230359,1687845,"愤怒命中",.32)
 cue("natureHit",1506,7948300,"自然法术命中",.32)
 cue("restore",1482,568917,"自然治疗",.48)
 cue("rejuv",3229,569594,"回春术",.6)
@@ -178,11 +181,14 @@ local function soundCommand(arg,choice)
         previewSound(openings[tonumber(arg)])
     elseif sounds[arg] then
         previewSound(sounds[arg])
-    elseif arg=="" then
-        previewSound(sounds.cast)
-        C_Timer.After((W.raid.flight-W.raid.release)/10,function() previewSound(sounds.hit) end)
+    elseif arg=="" or arg=="wrath" then
+        local wrath=arg=="wrath"
+        previewSound(wrath and sounds.nature or sounds.cast)
+        C_Timer.After((W.raid.flight-W.raid.release)/10,function()
+            previewSound(wrath and sounds.wrathhit or sounds.hit)
+        end)
     else
-        print(prefix.."/wipel sound [start / win / victory / defeat / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
+        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
     end
 end
 
@@ -449,7 +455,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.10",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.11",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end

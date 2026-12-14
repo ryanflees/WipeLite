@@ -9,6 +9,7 @@ local regions={
     check={256,386,64,64}, circle={324,386,64,64},
     dot={392,386,4,4}, square={400,386,4,4},
     consecrate={800,16,192,192},
+    rainFall={800,224,96,64}, rainHit={904,224,96,64},
 }
 local white={1,1,1}
 local gold={1,.79,.39}
@@ -56,6 +57,11 @@ local function region(parent,x,y,w,h,u,v,sw,sh,layer,order,smooth)
     obj:SetTexture(path,nil,nil,smooth and "LINEAR" or "NEAREST")
     obj:SetTexCoord(u/1024,(u+sw)/1024,v/512,(v+sh)/512)
     return obj
+end
+
+function UI.setRegion(pic,name)
+    local r=regions[name]
+    pic:SetTexCoord(r[1]/1024,(r[1]+r[3])/1024,r[2]/512,(r[2]+r[4])/512)
 end
 
 function UI.image(parent,name,x,y,w,h,color,layer,order,alpha)

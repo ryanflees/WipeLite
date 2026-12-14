@@ -290,7 +290,7 @@ local function shoot(b,u,v,amount,fx,stagger)
         elseif u.stat and u.id==8 then
             u.releaseSound,u.hitSound="blast","shadowHit"
         elseif u.stat and u.id==9 then
-            u.releaseSound,u.hitSound="nature",b.skills.moon and "moon" or "natureHit"
+            u.releaseSound,u.hitSound="nature",b.skills.moon and "moon" or "wrathhit"
         elseif u.id==4 or u.id==14 then
             u.releaseSound,u.hitSound="blast","blasthit"
         else
@@ -533,7 +533,7 @@ local function actHero(b,u,t)
     elseif id==8 then
         if s.rain and now>=u.a and t.n>1 then
             u.a,u.special=now+50,true
-            area(b,u,t,6,p,2)
+            area(b,u,t,6,p,"rain")
             cue(b,"rain")
         else shoot(b,u,v,p,3) end
     elseif not hybridHeal(b,u) then

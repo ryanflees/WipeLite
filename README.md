@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.10** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.11** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -132,6 +132,7 @@ Settings lets you preview combat sounds and adjust their volume on supported cli
 | `/wipel minimap` | Show or hide the minimap icon |
 | `/wipel sound off` | Mute the add-on's combat sounds |
 | `/wipel sound on` | Enable the add-on's combat sounds |
+| `/wipel sound wrath` | Preview the Druid’s Wrath cast and impact |
 | `/wipel numbers on` · `/wipel numbers off` | Show or hide floating combat text |
 | `/wipel numbers 20` · `/wipel numbers 40` · `/wipel numbers 80` · `/wipel numbers unlimited` | Set the on-screen limit or remove it |
 | `/wipel perf` | Toggle battle performance tracking |

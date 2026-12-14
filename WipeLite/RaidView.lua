@@ -6,7 +6,7 @@ local place=ui.place
 local ink={.035,.05,.08}
 local red={.94,.28,.2}
 local gold={1,.72,.23}
-local actors,fx,snow={},{},{}
+local actors,fx,snow,rain={},{},{},{}
 local previousEnemies=0
 local nextFx,scene=0,nil
 local lengths={8,11,10,12}
@@ -133,37 +133,59 @@ local function draw(f,u,t)
     end
 end
 
--- One short shower per affected slot, shared across simultaneous casts.
--- These sprites are independent of the general FX ring and never evict arrows.
-local function drop(v,tick)
+-- Deduplicate repeated casts on a target, but keep separate budgets for
+-- ice and fire. Both reuse a single texture for the fall and the impact.
+local function drop(pool,v,tick)
     local slot
-    for i=1,#snow do
-        local a=snow[i]
-        if not a.target or tick-a.start>=7 then slot=slot or a
+    for i=1,#pool do
+        local a=pool[i]
+        if not a.target or tick>=a.finish then slot=slot or a
         elseif a.target==v then return end
     end
     if not slot then return end
     slot.start=tick+(v.index*3%5)*.5
     slot.target,slot.landed=v,false
     slot.pic:Hide()
-    sprite(slot.pic,0,v.index%2==0)
-    slot.pic:SetSize(58,58)
+    if pool==rain then
+        -- Match the Unity prefab's 0.35–0.55 s fall and 0.25 s impact.
+        slot.fall=3.5+(v.index%5)*.5
+        slot.finish=slot.start+slot.fall+2.5
+        slot.width=54+(v.index%4)*6
+        ui.setRegion(slot.pic,"rainFall")
+        slot.pic:SetSize(slot.width,slot.width*2/3)
+    else
+        slot.fall,slot.finish=4,slot.start+7
+        sprite(slot.pic,0,v.index%2==0)
+        slot.pic:SetSize(58,58)
+    end
 end
-local function snowfall(t)
-    for i=1,#snow do
-        local a=snow[i]
+local function shower(pool,t)
+    for i=1,#pool do
+        local a=pool[i]
         if a.target then
             local age=t-a.start
-            if age>=7 then
+            if t>=a.finish then
                 a.pic:Hide()
                 a.target=nil
             elseif age>=0 then
-                local x,y=D.location(a.target,min(t,a.start+4))
-                if age<4 then
-                    local k=age/4
+                local x,y=D.location(a.target,min(t,a.start+a.fall))
+                if age<a.fall then
+                    local k=age/a.fall
                     local height=min(118,y-54)
-                    a.pic:SetPoint("TOPLEFT",x-29+12*(1-k),49-y+height*(1-k*k))
-                    a.pic:SetAlpha(.65+.35*k)
+                    if pool==rain then
+                        a.pic:SetPoint("TOPLEFT",x-a.width/2,a.width/3+12-y+height*(1-k))
+                        a.pic:SetAlpha(.5+.3*k)
+                    else
+                        a.pic:SetPoint("TOPLEFT",x-29+12*(1-k),49-y+height*(1-k*k))
+                        a.pic:SetAlpha(.65+.35*k)
+                    end
+                elseif pool==rain then
+                    if not a.landed then ui.setRegion(a.pic,"rainHit"); a.landed=true end
+                    local k=(age-a.fall)/2.5
+                    local size=40+56*k*(2-k)
+                    a.pic:SetSize(size,size*2/3)
+                    a.pic:SetPoint("TOPLEFT",x-size/2,size/3+8-y)
+                    a.pic:SetAlpha(.76*(1-k))
                 else
                     if not a.landed then sprite(a.pic,1); a.landed=true end
                     local k=(age-4)/3
@@ -182,7 +204,7 @@ end
 -- impact slots. Nearby casts refresh a ring instead of stacking brightness.
 local rings={}
 local function ringAlpha(age)
-    return .40*min(.25+age*.375,1,(10-age)/8)
+    return .55*min(.25+age*.375,1,(10-age)/7)
 end
 local function consecrate(u,tick)
     local x,y=D.location(u,tick)
@@ -222,7 +244,8 @@ end
 function D.impact(u,v,kind,projectile)
     local b=D.current
     if not b then return end
-    if kind=="snow" then drop(v,b.tick); return end
+    if kind=="snow" then drop(snow,v,b.tick); return end
+    if kind=="rain" then drop(rain,v,b.tick); return end
     if kind=="consecrate" then consecrate(u,b.tick); return end
     if not bursts[kind] and not u.special and (u.index+u.hits)%2==0 and b.alive>10 then return end
     if kind==1 then
@@ -400,6 +423,11 @@ function D.makeScene(board)
         fx[i]={pic=pic,missile=missile}
     end
     for i=1,12 do snow[i]={pic=graphic(layer,"Effects","ARTWORK")} end
+    for i=1,8 do
+        local pic=ui.image(layer,"rainFall",0,0,60,40,nil,"ARTWORK")
+        pic:Hide()
+        rain[i]={pic=pic}
+    end
 end
 function D.resetView(b)
     while D.numberCount>0 do recycle(D.numberCount) end
@@ -411,6 +439,7 @@ function D.resetView(b)
     for _,f in ipairs(actors) do f:Hide(); f.born=nil end
     for _,a in ipairs(fx) do a.start=nil; a.target=nil; a.pic:Hide(); a.missile:Hide() end
     for _,a in ipairs(snow) do a.target=nil; a.pic:Hide() end
+    for _,a in ipairs(rain) do a.target=nil; a.pic:Hide() end
 end
 function D.render(b,t)
     for i=1,b.blue.size do draw(actors[i],b.blue.units[i],t) end
@@ -421,6 +450,7 @@ function D.render(b,t)
     previousEnemies=b.red.size
     ground(t)
     effects(t)
-    snowfall(t)
+    shower(snow,t)
+    shower(rain,t)
     if D.numberCount>0 then drawNumbers() end
 end

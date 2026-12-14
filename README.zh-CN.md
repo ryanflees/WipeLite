@@ -38,7 +38,7 @@
 
 ## 安装
 
-**当前版本 v0.5.10** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+**当前版本 v0.5.11** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
 
 **界面语言**默认跟随魔兽客户端。中文客户端使用简体中文，韩语客户端使用韩语，其他客户端使用英语。可随时在「设置 → 语言」中切换，选择会保存并立即生效。
 
@@ -132,6 +132,7 @@ _forever_/
 | `/wipel minimap` | 显示或隐藏小地图按钮 |
 | `/wipel sound off` | 关闭插件战斗音效 |
 | `/wipel sound on` | 恢复插件战斗音效 |
+| `/wipel sound wrath` | 连续试听德鲁伊愤怒的施放和命中音效 |
 | `/wipel numbers on` · `/wipel numbers off` | 显示或隐藏战斗数字 |
 | `/wipel numbers 20` · `/wipel numbers 40` · `/wipel numbers 80` · `/wipel numbers unlimited` | 设置同屏上限或取消限制 |
 | `/wipel perf` | 切换战斗性能统计 |
