@@ -73,7 +73,9 @@ cue("wrathhit",230359,1687845,"愤怒命中",.32)
 cue("natureHit",1506,7948300,"自然法术命中",.32)
 cue("restore",1482,568917,"自然治疗",.48)
 cue("rejuv",3229,569594,"回春术",.6)
-cue("moon",304138,5245341,"月火术",.5)
+-- Moonfire 8921 -> visual 1263 -> target kit 3293. The classic impact
+-- is 5734 (MoonFireImpact.ogg), not the quiet secondary layer 304138.
+cue("moon",5734,569023,"月火术",.5)
 cue("roots",2579,568636,"纠缠根须",.7)
 cue("shadowHit",743,568670,"暗影箭命中",.32)
 cue("drain",743,568670,"吸取生命",.55)
@@ -150,7 +152,10 @@ function W.raidSound(phase)
         if not priority[phase] then
             budget=math.min(6,budget+(now-last)*12)
             last=now
-            if budget<(sound.ambient and 3 or 1) then return end
+            -- Moonfire may borrow one slot from the next refill. Its own
+            -- half-second cooldown still merges simultaneous druid hits.
+            local threshold=sound.ambient and 3 or (phase=="moon" and 0 or 1)
+            if budget<threshold then return end
             budget=budget-1
         end
         nextSound[sound.kit]=now+(sound.gap or .35)
@@ -188,7 +193,7 @@ local function soundCommand(arg,choice)
             previewSound(wrath and sounds.wrathhit or sounds.hit)
         end)
     else
-        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
+        print(prefix.."/wipel sound [start / win / victory / defeat / wrath / moon / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
     end
 end
 
@@ -455,7 +460,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.13",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.14",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
