@@ -1,0 +1,5 @@
+# Keep builds byte-identical on Windows, including Unity-generated Lua.
+* text=auto eol=lf
+WipeLite/SpumData.lua -text whitespace=cr-at-eol
+*.tga binary
+*.png binary

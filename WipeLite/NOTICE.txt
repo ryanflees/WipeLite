@@ -1,0 +1,81 @@
+Wipe Lite
+版权、素材与第三方声明 / Copyright and third-party notices
+=========================================================
+
+一、代码与文档 / Code and documentation
+
+Copyright (c) 2026 Lulucat
+
+Wipe Lite 的原创程序代码和文档适用下方 MIT 许可。复制或分发软件或其实质部分时，
+请保留版权声明和完整许可文本。下列美术、生成数据和第三方内容不在这项授权范围内。
+
+The MIT license below covers Wipe Lite's original program code and documentation.
+It does not relicense the artwork, generated asset data or third-party content
+described below. Keep the copyright and license notices with copies or substantial
+portions of the software.
+
+二、品牌和游戏美术 / Branding and game artwork
+
+One More Wipe: Raid Night 标志、地下城场景和技能特效随 Wipe Lite 提供，用于
+插件内展示和本项目介绍。相关权利由各自权利人保留。单独提取、改编或用于其他
+项目时，请另行确认授权。涉及 docs/logo.png、Media/Crypt.tga、Media/Effects.tga
+以及 Media/Interface.tga 中的标志。
+
+The One More Wipe: Raid Night logo, dungeon art and effects are provided for use
+in Wipe Lite and its project presentation. Their respective owners retain their
+rights. No separate asset license is granted for reuse in other projects.
+
+三、SPUM Free 1.02 / Soonsoon Pixel Unit Maker
+
+Copyright © 2021 Soonsoon
+https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license
+
+角色、部件和动画数据由 SPUM Free 生成，界面图集也整合了该版本的基础 UI 图形。
+涉及 SpumData.lua、Media/SpumParts.tga、Media/Raid.tga 和 Media/Interface.tga。
+请参阅上游许可对角色数据使用、制作工具再分发及基础设计素材用于 NFT 的规定。
+本仓库不提供 SPUM 制作工具、Unity 工程或付费版素材。
+
+Character data and animation atlases were generated using SPUM Free. The UI atlas
+also incorporates basic UI graphics from that edition. Refer to the upstream
+terms for permitted uses of character data and restrictions concerning tool
+redistribution and NFTs. SPUM production tools, the Unity project and paid
+SPUM assets are not distributed here.
+
+四、魔兽世界 / World of Warcraft
+
+World of Warcraft 和 Blizzard Entertainment 的名称及相关商标归相应权利人所有。
+魔兽原生界面、图标和声音由游戏客户端在运行时提供。插件包不含这些客户端资源文件。
+本插件免费提供，未经 Blizzard Entertainment 赞助、认可或发布。
+
+World of Warcraft and Blizzard Entertainment are trademarks of their respective
+owners. The game client supplies its native interface, icons and sounds at runtime.
+Those client files are not bundled. This free community add-on is not sponsored,
+endorsed or published by Blizzard Entertainment.
+
+WoW User Interface Add-On Development Policy
+https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1
+
+五、MIT 许可全文 / Full MIT license
+==================================
+
+MIT License
+
+Copyright (c) 2026 Lulucat
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

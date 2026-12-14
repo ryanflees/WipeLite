@@ -1,0 +1,495 @@
+local addon,W=...
+local D,ui=W.raid,W.ui
+local text,place,button,bar=ui.text,ui.place,ui.button,D.bar
+local floor,min,max,ceil=math.floor,math.min,math.max,math.ceil
+local ink,navy,edge={.032,.048,.078},{.07,.105,.16},{.19,.26,.35}
+local gold,cream,muted={1,.76,.31},{1,.94,.8},{.68,.76,.84}
+local red,green={1,.38,.27},{.48,.92,.62}
+local large="GameFontNormalLarge"
+local function iconFor(item)
+    if item.texture then return item.texture end
+    local api=C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
+    if api then
+        local ok,icon=pcall(api,item.icon)
+        if ok and not (issecretvalue and issecretvalue(icon)) and icon and icon~=0 then
+            item.texture=icon
+            return icon
+        end
+    end
+    local spec=D.classes[item.id]
+    local fallback=spec and (spec.fallback or W.roster[item.id].icon)
+    return "Interface\\Icons\\"..(fallback or "INV_Misc_Book_09")
+end
+local function iconText(item)
+    return "|T"..iconFor(item)..":16|t "
+end
+local window,frame,run,battle,board,overlay,heading,subhead,number,clock,summary,remaining
+local notice,banner,boss,bossHP,bossText,action,speedButton,total,group,progress,pullLabel
+local menuButton,status,statusText
+local boardTop,margin,gap=46,10,10
+local sideX=margin+768+gap
+local contentWidth=768+gap+204
+local cards,cells,stats={},{},{}
+local memberFocus,map,zoneTitle
+local speed,paused,elapsed,paint,delay=1,false,0,0,0
+local linger=0
+local enter,refresh,update,lastHudTick
+local function tooltip(self)
+    local id=self.class
+    local c=D.classes[id]
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+    GameTooltip:SetText(c and c.name or "全团天赋",unpack(c and c.color or gold))
+    if c then
+        GameTooltip:AddLine(iconText(c)..c.base.."  ·  "..c.tip,1,1,1,true)
+    end
+    for _,key in ipairs(D.pool) do
+        local entry=D.cards[key]
+        if entry.id==id and run.learned[key] then
+            local n=run.learned[key]
+            GameTooltip:AddLine(iconText(entry)..entry.name..(n>1 and " × "..n or "").."   "..entry.tip,.87,.84,.7,true)
+        end
+    end
+    GameTooltip:Show()
+end
+local function leave() GameTooltip:Hide() end
+local function roster()
+    local side=place(CreateFrame("Frame",nil,frame),sideX,boardTop,204,448)
+    ui.panel(side,"fill",0,0,204,448,navy,"BACKGROUND")
+    text(side,10,5,72,30,"团队",gold,large,"LEFT")
+    group=text(side,78,5,116,30,"",cream,nil,"RIGHT")
+    for i=1,D.raidCap do
+        local x,y=9+(i-1)%5*38,35+floor((i-1)/5)*28
+        local cell={bg=bar(side,x,y,34,24,ink,"BORDER"),hp=bar(side,x+1,y+1,32,22,ink)}
+        for j=1,2 do
+            cell[j]=bar(side,x+8,y+11,18,2,muted,"OVERLAY")
+            cell[j]:SetRotation(j==1 and .7854 or -.7854)
+        end
+        cell.value=-1
+        cells[i]=cell
+    end
+    memberFocus=CreateFrame("Frame",nil,side)
+    memberFocus:SetSize(36,26)
+    ui.panel(memberFocus,"rim",0,0,36,26,gold,"OVERLAY",1)
+    memberFocus:Hide()
+    bar(side,9,149,186,1,edge)
+    text(side,10,151,70,26,"职业",muted,nil,"LEFT")
+    text(side,82,151,50,26,"伤害",muted,nil,"RIGHT")
+    text(side,137,151,56,26,"治疗",muted,nil,"RIGHT")
+    for j,id in ipairs(D.order) do
+        local row=place(CreateFrame("Button",nil,side),9,177+(j-1)*24,186,24)
+        row.class=id
+        row.title=text(row,1,0,82,24,"",D.classes[id].color,nil,"LEFT")
+        row.damage=text(row,83,0,40,24,"",cream,nil,"RIGHT")
+        row.heal=text(row,126,0,58,24,"",green,nil,"RIGHT")
+        row:SetScript("OnEnter",tooltip)
+        row:SetScript("OnLeave",leave)
+        stats[id]=row
+    end
+    total=button(side,9,402,186,35,"",function() end)
+    total.class=0
+    total:SetScript("OnEnter",tooltip)
+    total:SetScript("OnLeave",leave)
+end
+local function grid(i,id,hp,maximum)
+    local c=cells[i]
+    if c.id==id and c.value==hp and c.maximum==maximum then return end
+    c.id,c.value,c.maximum=id,hp,maximum
+    local color=id and D.classes[id].color or ink
+    c.bg:SetColorTexture(color[1]*.26,color[2]*.26,color[3]*.26)
+    if id and hp>0 then
+        c.hp:SetColorTexture(unpack(color))
+        c.hp:SetWidth(max(1,32*hp/maximum))
+        c.hp:Show()
+    else c.hp:Hide() end
+    for j=1,2 do
+        if id and hp==0 then c[j]:Show() else c[j]:Hide() end
+    end
+end
+local function updateGrid()
+    if battle then
+        for i=1,battle.blue.size do
+            local u=battle.blue.units[i]
+            grid(i,u.id,u.hp,u.maxhp)
+        end
+    else
+        local i=0
+        for _,id in ipairs(D.order) do
+            for j=1,run.count[id] do i=i+1; grid(i,id,1,1) end
+        end
+        for j=i+1,D.raidCap do grid(j,nil,nil) end
+    end
+    local live=battle and battle.alive or #run.party
+    if group.live~=live then
+        group.live=live
+        group:SetText(live.." / "..D.raidCap)
+    end
+    for id=1,#D.classes do
+        local row=stats[id]
+        local s=battle and battle.stats[id]
+        local d,h=s and s.damage or 0,s and s.heal or 0
+        if row.d~=d then row.damage:SetText(d>0 and tostring(d) or "–"); row.d=d end
+        if row.h~=h then row.heal:SetText(h>0 and tostring(h) or "–"); row.h=h end
+    end
+end
+local function choose(self)
+    D.choose(run,self.index)
+    enter()
+end
+local function focusMember(self)
+    if not self.slot then return end
+    local n=self.slot-1
+    memberFocus:SetPoint("TOPLEFT",8+n%5*38,-34-floor(n/5)*28)
+    memberFocus:Show()
+end
+local function unfocusMember()
+    memberFocus:Hide()
+end
+local function makeChoices()
+    overlay=place(CreateFrame("Frame",nil,board),0,0,768,448)
+    overlay:SetFrameLevel(board:GetFrameLevel()+14)
+    bar(overlay,0,0,768,448,ink,"BACKGROUND"):SetAlpha(.78)
+    heading=text(overlay,0,27,768,36,"",gold,large)
+    subhead=text(overlay,0,63,768,28,"",muted)
+    text(overlay,0,411,768,28,"悬停职业查看技能与天赋，悬停敌人数查看本波阵容。",muted)
+    for i=1,3 do
+        local c=button(overlay,37+(i-1)*238,110,218,293,"",choose)
+        c.index=i
+        c:SetScript("OnEnter",focusMember)
+        c:SetScript("OnLeave",unfocusMember)
+        c.label:ClearAllPoints()
+        place(c.label,10,244,198,38)
+        c.label:SetFontObject(GameFontNormalLarge)
+        c.badge=text(c,9,9,200,30,"",gold)
+        c.pic=D.portrait(c,25,-6,168,1,1)
+        c.classIcon=place(c:CreateTexture(nil,"OVERLAY"),163,43,34,34)
+        c.classIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
+        c.outline=bar(c,73,51,72,72,gold,"BORDER",2)
+        c.icon=place(c:CreateTexture(nil,"ARTWORK"),76,54,66,66)
+        c.icon:SetTexCoord(.06,.94,.06,.94)
+        c.name=text(c,6,140,206,28,"",cream,large)
+        c.tip=text(c,18,172,182,58,"",muted)
+        bar(c,13,238,192,1,edge)
+        cards[i]=c
+    end
+end
+local function choices()
+    local recruit=run.phase=="recruit"
+    local enhance=run.phase=="enhance"
+    heading:SetText(recruit and "招募队员" or enhance and "强化队员" or
+        "选择技能或天赋   ·   第 "..(#run.history+1).." 次")
+    subhead:SetText(recruit and "选择一个职业加入团队，满 20 人后改为强化队员。" or
+        enhance and "随机抽取 3 名队员，选 1 人强化至本局结束。悬停查看团队格位置。" or
+        "每通过 2 波选择一次，本局已有和新加入的同职业队员共享。")
+    for i,key in ipairs(run.offers) do
+        local c=cards[i]
+        local item=run.phase=="draft" and D.cards[key]
+        local roll=enhance and run.rolls[i]
+        local id=recruit and key or enhance and roll.id or item.id
+        c.slot=enhance and key or nil
+        local spec=D.classes[id]
+        local color=spec and spec.color or gold
+        c.rim:SetColorTexture(unpack(color))
+        c.body:SetColorTexture(unpack(navy))
+        c.label:SetTextColor(unpack(color))
+        c.badge:SetTextColor(unpack(color))
+        if enhance then
+            local current=run.bonus[key]
+            local stat=roll.stat
+            local label=stat=="hp" and "生命" or stat=="crit" and "暴击率" or stat=="armor" and "减伤" or
+                (id==2 or id==4 or spec.caster) and "法术强度" or "攻击强度"
+            local suffix=(stat=="crit" or stat=="armor") and "%" or ""
+            local old=current and current[stat] or 0
+            c.badge:SetText(spec.name.."  ·  第 "..(floor((key-1)/5)+1).." 行 第 "..((key-1)%5+1).." 列")
+            c.name:SetText(label.." +"..roll.amount..suffix)
+            c.tip:SetText("个人"..label.."加成\n+"..old..suffix.."  →  +"..(old+roll.amount)..suffix)
+            c.label:SetText(roll.lucky and "幸运强化" or "强化")
+        elseif recruit then
+            c.badge:SetText(spec.role.."   ·   已有 "..run.count[id].." 人")
+            c.name:SetText(spec.base)
+            c.tip:SetText(spec.tip)
+            c.label:SetText(spec.name)
+        else
+            c.badge:SetText((spec and spec.name or "全团").."   ·   "..(item.spell and "技能" or "天赋"))
+            c.name:SetText(item.name)
+            c.tip:SetText(item.tip)
+            local level=(run.learned[key] or 0)+1
+            c.label:SetText(item.cap>1 and "选择   "..level.." / "..item.cap or "选择")
+        end
+        local coords=spec and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[spec.token]
+        if coords then
+            c.classIcon:SetTexCoord(unpack(coords))
+            c.classIcon:Show()
+        else c.classIcon:Hide() end
+        if item then
+            c.pic:Hide(); c.icon:SetTexture(iconFor(item)); c.icon:Show()
+            c.outline:SetColorTexture(unpack(color)); c.outline:Show()
+        else
+            c.icon:Hide(); c.outline:Hide(); c.pic:Show()
+            D.pose(c.pic,spec.model,0,1)
+        end
+    end
+    overlay:Show()
+end
+local function enemyTip(self)
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+    GameTooltip:SetText("第 "..run.wave.." 波",unpack(gold))
+    local count=D.pullCount(run.wave)
+    if count>1 then
+        local sizes={}
+        for i=1,count do sizes[i]=D.pullSize(run.wave,i) end
+        GameTooltip:AddLine("分批进场    "..table.concat(sizes," + "),unpack(cream))
+    end
+    for id=7,16 do
+        local count=0
+        for i=1,D.total(run.wave) do if D.enemy(run.wave,i,run.zone)==id then count=count+1 end end
+        if count>0 then
+            local e=run.zone[id] or D.enemies[id]
+            GameTooltip:AddLine(e[1].." × "..count.."    "..e[2],1,1,1,true)
+        end
+    end
+    GameTooltip:Show()
+end
+local function hud()
+    lastHudTick=battle and battle.tick
+    updateGrid()
+    local w=run.wave
+    local left=battle and battle.total-battle.killed or D.total(w)
+    if remaining.left~=left then remaining:SetText("本波剩余  "..left); remaining.left=left end
+    local count=battle and battle.pulls or D.pullCount(w)
+    local pull=battle and battle.pull or 0
+    if pullLabel.index~=pull or pullLabel.count~=count then
+        pullLabel.index,pullLabel.count=pull,count
+        pullLabel:SetText(count==1 and "" or pull==0 and "共 "..count.." 批" or
+            "第 "..pull.." / "..count.." 批")
+    end
+    local time=battle and floor(battle.tick/10) or 0
+    if clock.time~=time then
+        clock:SetText(("%02d:%02d"):format(floor(time/60),time%60))
+        clock.time=time
+    end
+    local chief=battle and battle.red.units[1]
+    if chief and chief.boss and chief.hp>0 then
+        local percent=ceil(100*chief.hp/chief.maxhp)
+        if boss.id~=chief.id or boss.percent~=percent or boss.rage~=battle.rage then
+            bossHP:SetWidth(max(1,370*chief.hp/chief.maxhp))
+            bossText:SetText(chief.encounter[1].."  "..percent.."%"..(battle.rage and "   ·   狂暴" or ""))
+            boss.id,boss.percent,boss.rage=chief.id,percent,battle.rage
+        end
+        boss:Show()
+    else boss:Hide() end
+    local msg=battle and not battle.result and battle.messageUntil>battle.tick and battle.message or ""
+    if notice.msg~=msg then notice:SetText(msg); notice.msg=msg end
+end
+
+-- Use the first floor row. If occupied, shift toward the defeated side
+-- or use the wall inside the map when there is no clear stretch of tiles.
+local resultX,resultY,resultW,resultH=292,76,288,42
+local function showResult()
+    local win=battle.result=="win"
+    local side=win and battle.blue or battle.red
+    local x,y,free=resultX,resultY,win and 0 or 768
+    local occupied=false
+    for i=1,side.size do
+        local u=side.units[i]
+        if u.hp>0 and u.row==1 then
+            local current=D.location(u,battle.tick)
+            local left,right=min(current,u.x)-32,max(current,u.x)+32
+            if right>x and left<x+resultW then occupied=true end
+            free=win and max(free,right) or min(free,left)
+        end
+    end
+    if occupied then
+        x=win and free or free-resultW
+        if x<0 or x+resultW>768 then x,y=resultX,8 end
+    end
+    banner:SetPoint("TOPLEFT",x,-y)
+    banner:Show()
+end
+
+local function syncUpdates()
+    local active=window:IsShown() and battle and not paused and
+        (run.phase=="battle" or run.phase=="result" or linger<10)
+    window:SetScript("OnUpdate",active and update or nil)
+end
+
+refresh=function()
+    local state=run.phase
+    local done=state=="victory" or state=="wipe"
+    local result=done or state=="result"
+    local picking=state=="recruit" or state=="draft" or state=="enhance"
+    if picking then choices() else overlay:Hide() end
+    if result then
+        showResult()
+        local title=state=="victory" and run.zone.name.."通关" or
+            "第 "..run.wave.." 波"..(state=="wipe" and "团队覆灭" or "胜利")
+        summary:SetText(title.."  ·  存活 "..battle.alive.." / "..#run.party)
+        summary:SetTextColor(unpack(state=="wipe" and red or gold))
+    else banner:Hide() end
+    if paused or state=="result" then
+        statusText:SetText(paused and (result and "结算已暂停" or "已暂停") or "下一波全员恢复满血")
+        status:Show()
+    else status:Hide() end
+    menuButton.label:SetText(done and "返回主菜单" or "主菜单")
+    if picking or done then action:Hide(); speedButton:Hide()
+    else
+        action:Show()
+        action.label:SetText(paused and "继续" or "暂停")
+        speedButton:Show()
+    end
+    speedButton.label:SetText(speed.."x 倍速")
+    number:SetText("第 "..run.wave.." / 50 波")
+    progress:SetWidth(contentWidth*run.wave/50)
+    local n=0
+    for _,key in ipairs(run.history) do if D.cards[key].id==0 then n=n+1 end end
+    total.label:SetText("全团天赋   × "..n)
+    for id=1,run.classLimit do
+        local row=stats[id]
+        row.title:SetText(D.classes[id].name.." × "..run.count[id])
+        row:SetAlpha(run.count[id]>0 and 1 or .45)
+    end
+    hud()
+    syncUpdates()
+end
+enter=function()
+    memberFocus:Hide()
+    if map.zone~=run.zone then
+        map.zone=run.zone
+        zoneTitle:SetText(run.zone.name)
+        D.room(map,run.zone)
+        local h,j=run.classLimit==5 and 42 or 24,0
+        for _,id in ipairs(D.order) do
+            local row=stats[id]
+            if id<=run.classLimit then
+                place(row,9,177+j*h,186,h)
+                row.title:SetSize(82,h)
+                row.damage:SetSize(40,h)
+                row.heal:SetSize(58,h)
+                row:Show()
+                j=j+1
+            else row:Hide() end
+        end
+    end
+    elapsed,paint,delay,paused=0,0,0,false
+    linger=0
+    battle=run.phase=="battle" and D.start(run,D.impact,W.raidSound) or nil
+    for i=#run.party+1,D.raidCap do grid(i,nil,nil) end
+    WipeLiteDB.run=run.save
+    D.resetView(battle)
+    if battle then
+        D.render(battle,0)
+        W.raidSound("start")
+    end
+    refresh()
+end
+update=function(_,dt)
+    -- Play out the last swing, hit and death without advancing the simulation.
+    if battle.result and linger<10 then
+        paint=paint+dt
+        if paint>=.05 then
+            linger=min(10,linger+paint*10)
+            paint=0
+            D.render(battle,battle.tick+linger)
+            if linger>=10 and run.phase~="result" then syncUpdates() end
+        end
+    end
+    if run.phase=="result" then
+        delay=delay-min(dt,.25)
+        if delay<=0 then D.nextWave(run); enter() end
+        return
+    end
+    if run.phase~="battle" then return end
+    -- Bound catch-up after frame stalls, independent of simulation speed.
+    elapsed=elapsed+min(dt,.1)*speed
+    paint=paint+dt
+    while elapsed>=.1 do
+        elapsed=elapsed-.1
+        D.tick(battle)
+        if battle.result then
+            W.raidSound(battle.result=="wipe" and "defeat" or run.wave==50 and "victory" or "win")
+            if battle.result=="win" then
+                WipeLiteDB.best[run.zone.id]=max(WipeLiteDB.best[run.zone.id] or 0,run.wave)
+            end
+            if battle.result=="wipe" or run.wave==50 then
+                run.phase=battle.result=="wipe" and "wipe" or "victory"
+                WipeLiteDB.run=nil
+            else
+                run.phase="result"
+                delay=1.65
+                run.save.wave=run.wave+1
+            end
+            paint=0
+            D.render(battle,battle.tick)
+            refresh()
+            return
+        end
+    end
+    if paint>=1/20 then
+        paint=paint%(1/20)
+        D.render(battle,battle.tick+elapsed*10)
+        if lastHudTick~=battle.tick then hud() end
+    end
+end
+local function create()
+    window,frame=ui.window("WipeLiteRaid",contentWidth+2*margin,boardTop+448+margin,36)
+    window:HookScript("OnHide",function()
+        window:SetScript("OnUpdate",nil)
+        leave()
+    end)
+    -- Keep the native portrait clear. The controls share the wave header.
+    zoneTitle=text(frame,60,4,86,32,"",gold,large,"LEFT")
+    number=text(frame,148,4,140,32,"",cream,large)
+    clock=text(frame,302,4,86,32,"",muted,large)
+    pullLabel=text(frame,397,4,104,32,"",gold)
+    local enemies=place(CreateFrame("Button",nil,frame),510,4,144,32)
+    remaining=text(enemies,0,0,144,32,"",red,large,"RIGHT")
+    enemies:SetScript("OnEnter",enemyTip)
+    enemies:SetScript("OnLeave",leave)
+    speedButton=button(frame,sideX-gap-100,4,100,32,"",function()
+        speed=speed==4 and 1 or speed*2
+        speedButton.label:SetText(speed.."x 倍速")
+    end)
+    action=button(frame,sideX,4,94,32,"",function()
+        paused=not paused
+        refresh()
+    end,"primary")
+    menuButton=button(frame,sideX+102,4,102,32,"主菜单",function() W.showMenu() end)
+    bar(frame,margin,40,contentWidth,2,edge,"BACKGROUND",1)
+    progress=bar(frame,margin,40,1,2,gold)
+    board=place(CreateFrame("Frame",nil,frame),margin,boardTop,768,448)
+    map=place(board:CreateTexture(nil,"BACKGROUND"),0,0,768,448)
+    D.makeScene(board)
+    status=place(CreateFrame("Frame",nil,board),10,12,172,26)
+    status:SetFrameLevel(board:GetFrameLevel()+11)
+    bar(status,0,0,172,26,ink,"BACKGROUND")
+    statusText=text(status,0,0,172,26,"",cream)
+    boss=place(CreateFrame("Frame",nil,board),197,12,374,26)
+    boss:SetFrameLevel(board:GetFrameLevel()+11)
+    bar(boss,0,0,374,26,ink,"BACKGROUND")
+    bossHP=bar(boss,2,2,370,22,{.64,.13,.08})
+    bossText=text(boss,0,0,374,26,"",cream)
+    notice=text(board,232,38,304,32,"",gold,large)
+    banner=CreateFrame("Frame",nil,board)
+    banner:SetSize(resultW,resultH)
+    banner:SetFrameLevel(board:GetFrameLevel()+12)
+    ui.panel(banner,"fill",0,0,resultW,resultH,gold,"BACKGROUND")
+    ui.panel(banner,"fill",2,2,resultW-4,resultH-4,ink,"BORDER")
+    summary=text(banner,0,0,resultW,resultH,"",gold,large)
+    makeChoices()
+    roster()
+end
+function W.hideRaid()
+    if window and window:IsShown() then window:Hide(); return true end
+end
+function W.openRaid(resume,zoneId)
+    if not window then create() end
+    if not resume then
+        run=D.new(math.random(1,1000000000),nil,zoneId)
+        enter()
+    elseif not run or run.save~=WipeLiteDB.run then
+        run=D.restore(WipeLiteDB.run)
+        if not run then WipeLiteDB.run=nil; W.showMenu(); return end
+        enter()
+    end
+    window:Show()
+    syncUpdates()
+end

@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Wipe Lite
+## Notes: 点击小地图按钮或输入 /wipel 打开主菜单。
+## Version: 0.5.0
+## SavedVariables: WipeLiteDB
+Combat.lua
+SpumData.lua
+Spum.lua
+Interface.lua
+Sandbox.lua
+Dungeon.lua
+RaidCombat.lua
+RaidView.lua
+RaidUI.lua
+Main.lua

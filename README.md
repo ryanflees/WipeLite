@@ -1,0 +1,100 @@
+<p align="center">
+  <img src="docs/logo.png" width="460" alt="One More Wipe · Raid Night">
+</p>
+
+<h1 align="center">Wipe Lite</h1>
+
+<p align="center">
+  魔兽世界里的像素团本小游戏<br>
+  <strong>20 个地下城 · 9 个职业 · 每局 50 波</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip"><strong>下载插件 ZIP</strong></a> ·
+  <a href="#安装">安装</a> ·
+  <a href="#怎么玩">怎么玩</a> ·
+  <a href="#常用命令">常用命令</a> ·
+  <a href="https://github.com/ryanflees/WipeLite/issues">反馈问题</a>
+</p>
+
+排本、坐飞机，或是等最后一个团员上线时，不妨先自己带一团。
+
+在 **Wipe Lite** 里，你每次只做一道三选一。队伍缺治疗，要招一名牧师，还是再招一名法师，赌下一次能抽到暴风雪？队员会自动站位、施法和战斗。关掉窗口就能暂停，回来点「继续游戏」接着打。
+
+这是 *One More Wipe: Raid Night* 的轻量插件版。战斗全部发生在插件窗口内，不会控制你的魔兽角色。
+
+## 安装
+
+**当前版本 v0.5.0** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+
+1. [下载 ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) 并解压。
+2. 打开 `WipeLite-main`，只把里面的 **`WipeLite` 文件夹**复制到 `_forever_/Interface/AddOns/`。
+3. 启动或重启客户端，在角色选择页的插件列表中启用 **Wipe Lite**。
+4. 左键点击小地图旁的骑士按钮，或在聊天框输入 **`/wipel`**。
+
+安装后，`WipeLite.toc` 应当就在插件文件夹的第一层。
+
+```text
+_forever_/
+└── Interface/
+    └── AddOns/
+        └── WipeLite/
+            ├── WipeLite.toc
+            ├── Main.lua
+            ├── Media/
+            └── …
+```
+
+## 怎么玩
+
+从「开始新游戏」进入地下城选择页。第一次推荐 **D1 失落矿坑**。想试九职业阵容，可以直接选 **D2 霜骨墓窟**。
+
+| 时机 | 你来决定 |
+| --- | --- |
+| 第 1～20 波 | 每波从三个职业中招募一人，最多 20 人。 |
+| 每通过 2 波 | 额外抽一次技能或天赋，三选一。职业技能由现有和后来入团的同职业队员共享。 |
+| 第 21～50 波 | 从三名现有队员中选一人强化。悬停卡牌会高亮对应的团队格。 |
+| 第 25 波 | 迎战带着 12 名手下的首领。 |
+| 第 50 波 | 击败最终首领和两批亲卫，完成本局。 |
+
+每波限时 90 秒。整波获胜后全团恢复，**同一波的两批敌人之间不会回血或复活**。战斗时可以暂停，或切换 1、2、4 倍速。
+
+### 组建团队
+
+| 职责 | D1 初始职业 | D2 起新增职业 |
+| --- | --- | --- |
+| 坦克 | 战士 | 圣骑士 |
+| 治疗 | 牧师 | — |
+| 输出 | 法师、盗贼、猎人 | 术士 |
+| 治疗兼输出 | — | 萨满、德鲁伊 |
+
+有队员需要治疗时，萨满和德鲁伊各自有一半概率选择治疗。全团满血时，两者都会进攻。悬停右侧职业名可查看已选技能和天赋，悬停「本波剩余」可查看敌方阵容。
+
+### 地下城与存档
+
+| 章节 | 地下城 |
+| --- | --- |
+| 边境烽烟 | 失落矿坑、霜骨墓窟、烬火堡垒、裂隙祭坛、黑帆船坞 |
+| 荒野遗迹 | 棘冠林地、雷鸣断崖、赤砂地牢、雾港沉牢、暮藤神殿 |
+| 诸王之争 | 金誓修院、铁砧深炉、猩红回廊、风暴王庭、寒冕禁城 |
+| 长夜终局 | 毒鳞水道、残阳战垒、灰烬尖塔、永夜裂谷、沉星王座 |
+
+每个地下城单独记录最高通过波次。**所有地下城共用一个进行中的存档**，另开一局前会提示确认。重载界面或重新登录后，未完成的战斗会从本波开头重打。
+
+## 常用命令
+
+| 命令 | 功能 |
+| --- | --- |
+| `/wipel` 或 `/wipelite` | 打开或关闭插件窗口 |
+| `/wipel settings` | 打开设置 |
+| `/wipel minimap` | 显示或隐藏小地图按钮 |
+| `/wipel sound off` | 关闭插件战斗音效 |
+| `/wipel sound on` | 恢复插件战斗音效 |
+
+遇到问题时，欢迎[提交 Issue](https://github.com/ryanflees/WipeLite/issues)。请附上客户端版本、插件版本、地下城、波次和复现步骤。截图或报错内容请先隐去个人信息。
+
+## 许可与致谢
+
+- **代码和文档**由 Lulucat 以 [MIT 许可证](LICENSE) 发布。复制或分发时请保留版权声明和许可文本。
+- **Logo、游戏美术、角色及动画数据**有各自的权利归属，不随代码采用 MIT 许可。角色由 Soonsoon 的 [SPUM Free 1.02](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) 制作。详见随插件分发的[素材与第三方声明](WipeLite/NOTICE.txt)。
+- **魔兽世界**的原生窗口、职业和技能图标、音效由客户端提供。Wipe Lite 是免费的非官方社区插件，与 Blizzard Entertainment 无隶属或背书关系。请遵守[魔兽世界插件开发政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)。
