@@ -272,10 +272,81 @@ local function effects(t)
         end
     end
 end
+-- Only the active prefix is animated. Expired labels swap with the last
+-- active slot and remain available across pulls, waves and new runs.
+local numbers,numberLayer={},nil
+local lifetime=.6
+local limit=40
+D.numberCount,D.numberTime=0,0
+local function reserveNumber()
+    local label=ui.text(numberLayer,0,0,72,22,"",gold,"GameFontNormalLarge")
+    label:SetShadowColor(0,0,0,1)
+    label:SetShadowOffset(1,-1)
+    label:Hide()
+    numbers[#numbers+1]={label=label}
+end
+local function floatNumber(u,amount,tick)
+    if D.numberCount>=limit then return end
+    local i=D.numberCount+1
+    if not numbers[i] then reserveNumber() end
+    D.numberCount=i
+    local slot=numbers[i]
+    local x,y=D.location(u,tick)
+    slot.x=max(0,min(696,floor(x-36+(amount<0 and 13 or -6))))
+    slot.y=max(28,floor(y-(u.boss and 100 or u.elite and 70 or 54)))
+    slot.start,slot.amount,slot.ally=D.numberTime,amount,u.stat~=nil
+    slot.fresh=true
+end
+local function recycle(i)
+    local slot=numbers[i]
+    slot.label:Hide()
+    numbers[i],numbers[D.numberCount]=numbers[D.numberCount],slot
+    D.numberCount=D.numberCount-1
+end
+function D.configureNumbers()
+    local prefs=WipeLiteDB.settings
+    limit=not prefs.combatNumbers and 0 or prefs.numberCap==0 and math.huge or prefs.numberCap
+    while D.numberCount>limit do recycle(D.numberCount) end
+    if numberLayer then
+        local capacity=limit==math.huge and 40 or limit
+        while #numbers<capacity do reserveNumber() end
+        if D.current then D.current.numbers=limit>0 and floatNumber or nil end
+    end
+end
+local function drawNumbers()
+    for i=D.numberCount,1,-1 do
+        local slot=numbers[i]
+        local age=D.numberTime-slot.start
+        if age>=lifetime then
+            recycle(i)
+        else
+            local label=slot.label
+            if slot.fresh then
+                if slot.amount<0 then
+                    label:SetText("+"..(-slot.amount))
+                    label:SetTextColor(.46,1,.52)
+                else
+                    label:SetText(tostring(slot.amount))
+                    if slot.ally then label:SetTextColor(1,.44,.32)
+                    else label:SetTextColor(1,.87,.38) end
+                end
+                label:SetAlpha(1)
+                label:Show()
+                slot.fresh=false
+            end
+            label:SetPoint("TOPLEFT",slot.x,floor(age*44)-slot.y)
+            if age>.4 then label:SetAlpha((lifetime-age)*5) end
+        end
+    end
+end
+
 function D.makeScene(board)
     scene=board
     local layer=place(CreateFrame("Frame",nil,board),0,0,768,448)
     layer:SetFrameLevel(board:GetFrameLevel()+10)
+    numberLayer=place(CreateFrame("Frame",nil,board),0,0,768,448)
+    numberLayer:SetFrameLevel(board:GetFrameLevel()+11)
+    D.configureNumbers()
     for i=1,D.raidCap+D.enemyCap do actors[i]=actor(board) end
     for i=1,16 do
         local pic=graphic(layer,"Effects","OVERLAY")
@@ -287,7 +358,10 @@ function D.makeScene(board)
     for i=1,12 do snow[i]={pic=graphic(layer,"Effects","ARTWORK")} end
 end
 function D.resetView(b)
+    while D.numberCount>0 do recycle(D.numberCount) end
+    D.numberTime=0
     D.current=b
+    if b then b.numbers=limit>0 and floatNumber or nil end
     previousEnemies=0
     for _,f in ipairs(actors) do f:Hide(); f.born=nil end
     for _,a in ipairs(fx) do a.start=nil; a.target=nil; a.pic:Hide(); a.missile:Hide() end
@@ -302,4 +376,5 @@ function D.render(b,t)
     previousEnemies=b.red.size
     effects(t)
     snowfall(t)
+    if D.numberCount>0 then drawNumbers() end
 end

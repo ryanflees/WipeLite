@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.5** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.6** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -113,6 +113,8 @@ Start at D01. **Clear wave 50 to unlock the next dungeon** in order through D20.
 
 You can finish an older save in a locked dungeon. Previous clears still count once you clear the preceding dungeons.
 
+Settings lets you preview combat sounds and adjust their volume on supported clients. Damage and healing share a default limit of 40 visible numbers. Extra numbers are skipped without affecting combat or totals. Performance tracking starts off. During battle it shows FPS, simulation and UI time per frame, peak update time and the current number count.
+
 ## Commands
 
 | Command | Action |
@@ -126,6 +128,9 @@ You can finish an older save in a locked dungeon. Previous clears still count on
 | `/wipel minimap` | Show or hide the minimap icon |
 | `/wipel sound off` | Mute the add-on's combat sounds |
 | `/wipel sound on` | Enable the add-on's combat sounds |
+| `/wipel numbers on` · `/wipel numbers off` | Show or hide floating combat text |
+| `/wipel numbers 20` · `/wipel numbers 40` · `/wipel numbers 80` · `/wipel numbers unlimited` | Set the on-screen limit or remove it |
+| `/wipel perf` | Toggle battle performance tracking |
 
 If something goes wrong, [open an issue](https://github.com/ryanflees/WipeLite/issues) with your client version, add-on version, dungeon, wave, and steps to reproduce the problem. Remove personal information from screenshots and error messages first.
 

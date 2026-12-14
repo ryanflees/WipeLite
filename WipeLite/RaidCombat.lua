@@ -185,6 +185,7 @@ end
 function D.start(r,effect,sound)
     local b,s=battle,r.learned
     b.sound,b.contact,b.zone=sound,nil,r.zone
+    b.numbers=nil
     b.tick,b.wave,b.result,b.effect,b.skills=0,r.wave,nil,effect,s
     b.total,b.spawned,b.killed=D.total(r.wave),0,0
     b.pull,b.pulls=0,D.pullCount(r.wave)
@@ -699,6 +700,11 @@ local function settle(b,side)
             end
             local absorbed=min(u.damage,u.shield+u.absorb)
             u.shield=u.shield+u.absorb-absorbed
+            -- One number per target and kind per simulation tick, after shields.
+            if b.numbers then
+                if u.damage>absorbed then b.numbers(u,min(u.hp+u.healing,u.damage-absorbed),b.tick) end
+                if u.healing>0 then b.numbers(u,-u.healing,b.tick) end
+            end
             if u.shield==0 then u.ward=false end
             if u.damage>0 then u.sleep=0 end
             u.hp=min(u.maxhp,max(0,u.hp+u.healing-u.damage+absorbed))

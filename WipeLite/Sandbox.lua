@@ -248,6 +248,7 @@ local function impact(u,amount,fx,face,source)
         if #impacts>=64 then return end
         a={pic=graphic(fxLayer,effects,"OVERLAY",52,52)}
         a.num=text(fxLayer,0,0,72,24,"",white,"GameFontNormalLarge")
+        a.num:Hide()
         impacts[#impacts+1]=a
     end
     a.start,a.fx,a.face=battle.tick,fx,face
@@ -257,14 +258,18 @@ local function impact(u,amount,fx,face,source)
         local x,y=position(source,battle.tick)
         a.pic:SetPoint("TOPLEFT",x+6+face*10,-y-9)
     else a.pic:SetPoint("TOPLEFT",a.x+6,-a.y-3) end
-    a.num:SetText(amount<0 and "+"..(-amount) or tostring(amount))
-    a.num:SetTextColor(unpack(amount<0 and {0.42,1,0.48} or fx==1 and white or gold))
+    a.number=WipeLiteDB.settings.combatNumbers
+    if a.number then
+        a.num:SetText(amount<0 and "+"..(-amount) or tostring(amount))
+        a.num:SetTextColor(unpack(amount<0 and {0.42,1,0.48} or fx==1 and white or gold))
+    end
     a.pic:Show()
-    a.num:Show()
 end
 
 local lengths={8,11,10,12}
 local function drawEffects(t)
+    local prefs=WipeLiteDB.settings
+    local remaining=not prefs.combatNumbers and 0 or prefs.numberCap==0 and math.huge or prefs.numberCap
     for _,a in ipairs(impacts) do
         if a.start then
             local age=t-a.start
@@ -279,8 +284,12 @@ local function drawEffects(t)
                     if a.face<0 then l,r=r,l end
                     a.pic:SetTexCoord(l,r,((a.fx-1)*32+0.5)/256,(a.fx*32-0.5)/256)
                 else a.pic:Hide() end
-                a.num:SetPoint("TOPLEFT",a.x+(a.amount<0 and 11 or -17),-a.y+15+age*1.3)
-                a.num:SetAlpha(min(1,(16-age)/6))
+                if remaining>0 and a.number then
+                    remaining=remaining-1
+                    a.num:SetPoint("TOPLEFT",a.x+(a.amount<0 and 11 or -17),-a.y+15+age*1.3)
+                    a.num:SetAlpha(min(1,(16-age)/6))
+                    a.num:Show()
+                else a.num:Hide() end
             end
         end
     end
@@ -452,6 +461,9 @@ local function create()
     frame:SetScript("OnUpdate",update)
 end
 
+function W.refreshSandboxNumbers()
+    if frame and battle then drawEffects(battle.tick+elapsed/W.step+linger) end
+end
 function W.refreshSandboxLanguage()
     if frame and battle then refresh() end
 end

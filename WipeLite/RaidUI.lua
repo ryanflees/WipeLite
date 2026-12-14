@@ -314,10 +314,52 @@ local function showResult()
     banner:Show()
 end
 
+-- Sample only the raid's existing OnUpdate. The optional client metric also
+-- includes other addon callbacks and has its own averaging window.
+local profileFrame,profileText
+local frames,seconds,frameMs,sim,peak=0,0,0,0,0
+local nowMs=debugprofilestop or function() return (GetTimePreciseSec or GetTime)()*1000 end
+local tick=D.tick
+local function timedTick(b)
+    local start=nowMs()
+    D.tick(b)
+    sim=sim+(nowMs()-start)
+end
+local function sample(self,dt)
+    local start=nowMs()
+    update(self,dt)
+    if not battle or run.phase~="battle" then return end
+    local cost=nowMs()-start
+    frames,seconds,frameMs,peak=frames+1,seconds+dt,frameMs+cost,max(peak,cost)
+    if seconds<.5 then return end
+    local line=L("战斗 %.2f  界面 %.2f  峰值 %.2f ms  ·  飘字 %d",
+        sim/frames,max(0,frameMs-sim)/frames,peak,D.numberCount)
+    if GetFramerate then line=("%.0f FPS  ·  "):format(GetFramerate())..line end
+    local metric=Enum and Enum.AddOnProfilerMetric
+    if metric and metric.RecentAverageTime and C_AddOnProfiler and C_AddOnProfiler.GetAddOnMetric then
+        local ok,value=pcall(C_AddOnProfiler.GetAddOnMetric,addon,metric.RecentAverageTime)
+        if ok and type(value)=="number" and not (issecretvalue and issecretvalue(value)) then
+            line=line.."  ·  "..L("插件 %.2f ms",value)
+        end
+    end
+    profileText:SetText(line)
+    frames,seconds,frameMs,sim,peak=0,0,0,0,0
+end
+
 local function syncUpdates()
     local active=window:IsShown() and battle and not paused and
         (run.phase=="battle" or run.phase=="result" or linger<10)
-    window:SetScript("OnUpdate",active and update or nil)
+    local enabled=WipeLiteDB.settings.performance and battle and run.phase=="battle"
+    tick=enabled and timedTick or D.tick
+    if enabled then profileFrame:Show() else profileFrame:Hide() end
+    window:SetScript("OnUpdate",active and (enabled and sample or update) or nil)
+end
+
+function W.applyProfile()
+    if not window then return end
+    frames,seconds,frameMs,sim,peak=0,0,0,0,0
+    if WipeLiteDB.settings.performance then profileText:SetText(L("正在采样…")) end
+    syncUpdates()
 end
 
 refresh=function()
@@ -386,6 +428,7 @@ enter=function()
     for i=#run.party+1,D.raidCap do grid(i,nil,nil) end
     WipeLiteDB.run=run.save
     D.resetView(battle)
+    if battle and WipeLiteDB.settings.performance then W.applyProfile() end
     if battle then
         D.render(battle,0)
         W.raidSound("start")
@@ -393,6 +436,7 @@ enter=function()
     refresh()
 end
 update=function(_,dt)
+    if D.numberCount>0 then D.numberTime=D.numberTime+dt end
     -- Play out the last swing, hit and death without advancing the simulation.
     if battle.result and linger<10 then
         paint=paint+dt
@@ -414,7 +458,7 @@ update=function(_,dt)
     paint=paint+dt
     while elapsed>=.1 do
         elapsed=elapsed-.1
-        D.tick(battle)
+        tick(battle)
         if battle.result then
             W.raidSound(battle.result=="wipe" and "defeat" or run.wave==50 and "victory" or "win")
             if battle.result=="win" then
@@ -472,6 +516,11 @@ local function create()
     board=place(CreateFrame("Frame",nil,frame),margin,boardTop,768,448)
     map=place(board:CreateTexture(nil,"BACKGROUND"),0,0,768,448)
     D.makeScene(board)
+    profileFrame=place(CreateFrame("Frame",nil,board),4,420,760,24)
+    profileFrame:SetFrameLevel(board:GetFrameLevel()+13)
+    bar(profileFrame,0,0,760,24,ink,"BACKGROUND")
+    profileText=text(profileFrame,0,0,760,24,"",cream)
+    profileFrame:Hide()
     status=place(CreateFrame("Frame",nil,board),10,12,172,26)
     status:SetFrameLevel(board:GetFrameLevel()+11)
     bar(status,0,0,172,26,ink,"BACKGROUND")
@@ -495,6 +544,7 @@ local function create()
 end
 function W.refreshRaidLanguage()
     if not run or not window then return end
+    if WipeLiteDB.settings.performance then W.applyProfile() end
     zoneTitle:SetText(L(run.zone.name))
     remaining.left,pullLabel.count,boss.id,notice.msg=nil,nil,nil,nil
     refresh()

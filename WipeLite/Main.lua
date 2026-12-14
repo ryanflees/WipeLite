@@ -6,7 +6,8 @@ local midnight,navy,slate={.035,.051,.086},{.066,.101,.161},{.135,.19,.27}
 local defaultAngle=218
 local menu,landing,options,mapButton,settings
 local selector,primaryButton,newRun,confirm,startButton
-local checks={}
+local checks,soundRows={},{}
+local playWithVolume=C_Sound and C_Sound.PlaySound
 local place,text,image,button=ui.place,ui.text,ui.image,ui.button
 
 -- Forever 1.60.1.71346: spell 116 -> visual 13 -> kits 202 and 4991.
@@ -89,13 +90,54 @@ cue("backstab",355809,569059,"补刀",.45)
 cue("smite",44,569402,"神圣攻击",.35)
 local priority={block=true,whirl=true,crush=true,rally=true,rage=true}
 local budget,last=6,0
+local function volumePercent(value)
+    return math.max(0,math.min(100,math.floor((tonumber(value) or 100)/5+.5)*5))
+end
+
+local function syncSound()
+    local enabled,volume=settings.raidSound,settings.soundVolume
+    for _,row in ipairs(soundRows) do
+        if enabled then row.check:Show() else row.check:Hide() end
+        local canPreview=enabled and (not playWithVolume or volume>0)
+        row.preview:SetEnabled(canPreview)
+        row.preview:SetAlpha(canPreview and 1 or .45)
+        local slider=row.slider
+        if slider and playWithVolume then
+            row.volume:SetAlpha(enabled and 1 or .45)
+            slider:SetEnabled(enabled)
+            if slider:GetValue()~=volume then slider:SetValue(volume) end
+            row.percent:SetText(volume.."%")
+            if volume>0 then
+                row.fill:SetWidth(slider:GetWidth()*volume/100)
+                row.fill:Show()
+            else row.fill:Hide() end
+        elseif row.volume then row.volume:Hide() end
+    end
+end
+
+local function setSoundEnabled(enabled)
+    settings.raidSound=enabled
+    syncSound()
+end
+
 local function playSound(sound)
+    local volume=settings.soundVolume
+    if playWithVolume and volume==0 then return end
+    -- Forever 1.60.1 supports a per-play override. Keep the kit's original
+    -- mix at the default setting and never change a shared sound channel.
+    if playWithVolume and (volume<100 or not PlaySound) then
+        local ok,played=pcall(playWithVolume,sound.kit,"SFX",false,false,nil,volume<100 and volume/100 or nil)
+        if ok then return played end
+        -- Older clients may reject the extra argument. Fall back once.
+        playWithVolume=nil
+        syncSound()
+    end
     if PlaySound then return PlaySound(sound.kit,"SFX") end
     if PlaySoundFile then return PlaySoundFile(sound.file,"SFX") end
     return false
 end
 function W.raidSound(phase)
-    if not settings or settings.raidSound==false then return end
+    if not settings or not settings.raidSound or (playWithVolume and settings.soundVolume==0) then return end
     local sound=sounds[phase]
     if phase~="start" and phase~="win" and phase~="victory" and phase~="defeat" then
         local now=GetTime()
@@ -113,13 +155,14 @@ function W.raidSound(phase)
     playSound(sound)
 end
 local function previewSound(sound)
+    if playWithVolume and settings.soundVolume==0 then return end
     if not playSound(sound) then
         print(prefix..L("%s声音未播放，请检查游戏音效设置。",L(sound.label)))
     end
 end
 local function soundCommand(arg,choice)
     if arg=="on" or arg=="off" then
-        settings.raidSound=arg=="on"
+        setSoundEnabled(arg=="on")
         print(prefix..L(settings.raidSound and "战斗音效已开启" or "战斗音效已关闭"))
     elseif arg=="start" and choice~="" then
         local sound=openings[tonumber(choice)]
@@ -231,25 +274,108 @@ local function highlightLanguage()
         b.label:SetTextColor(unpack(selected and gold or cream))
     end
 end
+local function toggleRow(parent,x,y,label,onClick,width)
+    width=width or 396
+    local row=place(CreateFrame("Button",nil,parent),x,y,width,50)
+    ui.panel(row,"fill",0,0,width,50,slate,"BACKGROUND")
+    ui.panel(row,"fill",2,2,width-4,46,navy,"BORDER")
+    ui.panel(row,"fill",16,12,26,26,gold,"ARTWORK",0)
+    ui.panel(row,"fill",18,14,22,22,midnight,"ARTWORK",1)
+    row.check=image(row,"check",20,16,18,18,gold,"ARTWORK",2)
+    row.label=text(row,54,0,math.min(204,width-60),50,label,cream,nil,"LEFT")
+    row:SetScript("OnClick",onClick)
+    return row
+end
+local function makeSoundControls(parent,x,y)
+    local row=toggleRow(parent,x,y,"战斗音效",function() setSoundEnabled(not settings.raidSound) end)
+    row.preview=button(row,266,8,116,34,"试听",function() previewSound(sounds.cast) end)
+    soundRows[#soundRows+1]=row
+    if playWithVolume then
+        local line=place(CreateFrame("Frame",nil,parent),x,y+56,396,32)
+        row.volume=line
+        text(line,0,0,86,32,"音量",cream,nil,"LEFT")
+        row.percent=text(line,340,0,56,32,"",gold,nil,"RIGHT")
+        local slider=place(CreateFrame("Slider",nil,line),94,0,238,32)
+        row.slider=slider
+        slider:SetOrientation("HORIZONTAL")
+        slider:SetMinMaxValues(0,100)
+        slider:SetValueStep(5)
+        slider:SetObeyStepOnDrag(true)
+        slider:EnableMouse(true)
+        image(slider,"square",0,13,238,6,slate,"BACKGROUND")
+        row.fill=image(slider,"square",0,13,238,6,gold,"ARTWORK")
+        local thumb=slider:CreateTexture(nil,"OVERLAY")
+        thumb:SetColorTexture(unpack(cream))
+        thumb:SetSize(12,22)
+        slider:SetThumbTexture(thumb)
+        slider:SetScript("OnValueChanged",function(_,value)
+            local percent=volumePercent(value)
+            if percent==settings.soundVolume then return end
+            settings.soundVolume=percent
+            syncSound()
+        end)
+    end
+    syncSound()
+end
+local combatRows={}
+local function syncCombat()
+    for _,row in ipairs(combatRows) do
+        if settings.combatNumbers then row.check:Show() else row.check:Hide() end
+        if settings.performance then row.perf.check:Show() else row.perf.check:Hide() end
+        for _,b in ipairs(row.caps) do
+            local selected=b.limit==settings.numberCap
+            b:SetEnabled(settings.combatNumbers)
+            b:SetAlpha(settings.combatNumbers and 1 or .4)
+            b.rim:SetColorTexture(unpack(selected and gold or slate))
+            b.label:SetTextColor(unpack(selected and gold or cream))
+        end
+    end
+end
+local function setNumbers(enabled,limit)
+    settings.combatNumbers=enabled
+    if limit then settings.numberCap=limit end
+    W.raid.configureNumbers()
+    W.refreshSandboxNumbers()
+    syncCombat()
+end
+local function setPerformance(enabled)
+    settings.performance=enabled
+    W.applyProfile()
+    syncCombat()
+end
+local function toggleNumbers() setNumbers(not settings.combatNumbers) end
+local function togglePerformance() setPerformance(not settings.performance) end
+local function makeCombatControls(parent,x,y)
+    local row=toggleRow(parent,x,y,"战斗数字",toggleNumbers,194)
+    row.perf=toggleRow(parent,x+202,y,"性能统计",togglePerformance,194)
+    text(parent,x,y+56,82,36,"同屏上限",cream,nil,"LEFT")
+    row.caps={}
+    for i,cap in ipairs({20,40,80,0}) do
+        local b=button(parent,x+86+(i-1)*79,y+56,73,36,cap==0 and "不限" or tostring(cap),
+            function(self) setNumbers(true,self.limit) end)
+        b.limit=cap
+        row.caps[i]=b
+    end
+    combatRows[#combatRows+1]=row
+    syncCombat()
+end
 local function makeControls(parent,x,y)
-    local row=place(CreateFrame("Button",nil,parent),x,y,396,56)
-    ui.panel(row,"fill",0,0,396,56,slate,"BACKGROUND")
-    ui.panel(row,"fill",2,2,392,52,navy,"BORDER")
-    ui.panel(row,"fill",16,15,26,26,gold,"ARTWORK",0)
-    ui.panel(row,"fill",18,17,22,22,midnight,"ARTWORK",1)
-    checks[#checks+1]=image(row,"check",20,19,18,18,gold,"ARTWORK",2)
-    row.label=text(row,54,0,204,56,"显示小地图按钮",cream,nil,"LEFT")
-    row:SetScript("OnClick",toggleButton)
-    button(row,266,11,116,34,"重置位置",function()
+    local row=toggleRow(parent,x,y,"显示小地图按钮",toggleButton)
+    checks[#checks+1]=row.check
+    button(row,266,8,116,34,"重置位置",function()
         settings.angle=defaultAngle
         positionButton()
     end)
-    text(parent,x,y+66,396,22,"左键打开主菜单，右键打开设置。拖动可调整按钮位置。",muted,nil,"LEFT")
-    text(parent,x,y+92,396,22,"隐藏按钮后，输入 |cffffce65/wipel settings|r 可重新开启。",muted,nil,"LEFT")
-    text(parent,x,y+120,82,36,"语言",cream,nil,"LEFT")
+    text(parent,x,y+54,396,22,"左键打开主菜单，右键打开设置。拖动可调整按钮位置。",muted,nil,"LEFT")
+    text(parent,x,y+76,396,22,"隐藏按钮后，输入 |cffffce65/wipel settings|r 可重新开启。",muted,nil,"LEFT")
+    makeSoundControls(parent,x,y+106)
+    local numberY=y+(playWithVolume and 202 or 170)
+    makeCombatControls(parent,x,numberY)
+    local languageY=numberY+102
+    text(parent,x,languageY,82,36,"语言",cream,nil,"LEFT")
     -- Keep language codes readable even on clients missing a particular script.
     for i,key in ipairs({"auto","en","ko","zh"}) do
-        local b=button(parent,x+86+(i-1)*79,y+120,73,36,key=="auto" and "自动" or key:upper(),
+        local b=button(parent,x+86+(i-1)*79,languageY,73,36,key=="auto" and "自动" or key:upper(),
             function(self) W.setLanguage(self.language) end)
         b.language=key
         languageButtons[#languageButtons+1]=b
@@ -278,16 +404,11 @@ local function star(parent,x,y,r,color)
     if r>4 then image(parent,"dot",x-2,y-2,4,4,cream,"BORDER",1) end
 end
 
-local function wordmark(parent,small)
-    local w=small and 210 or 420
-    local y=small and 32 or 26
-    local h=small and 69 or 139
-    image(parent,"logo",330-w/2,y,w,h)
-    local line=small and 42 or 78
-    local mid=y+h+(small and 13 or 20)
-    image(parent,"square",286-line,mid,line,1,slate,"BORDER")
-    image(parent,"square",374,mid,line,1,slate,"BORDER")
-    text(parent,286,mid-13,88,26,"L I T E",gold,small and "GameFontNormal" or "GameFontNormalLarge")
+local function wordmark(parent)
+    image(parent,"logo",120,26,420,139)
+    image(parent,"square",208,185,78,1,slate,"BORDER")
+    image(parent,"square",374,185,78,1,slate,"BORDER")
+    text(parent,286,172,88,26,"L I T E",gold,"GameFontNormalLarge")
 end
 
 local function buildLanding(content)
@@ -298,7 +419,7 @@ local function buildLanding(content)
         star(landing,s[1],s[2],s[3],c)
         star(landing,660-s[1],s[2],s[3],c)
     end
-    wordmark(landing,false)
+    wordmark(landing)
     local heroes={}
     for _,entry in ipairs({{2,79,335},{5,159,335},{1,119,397},
                            {4,552,335},{3,512,397}}) do
@@ -328,7 +449,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.5",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.6",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -435,10 +556,11 @@ local function buildMenu()
     buildLanding(content)
     buildSelector(content)
     options=place(CreateFrame("Frame",nil,content),0,0,660,486)
-    wordmark(options,true)
-    text(options,130,140,400,38,"设置",gold,"GameFontNormalLarge")
-    makeControls(options,132,198)
-    button(options,210,369,240,50,"返回主菜单",function() W.showMenu() end,"secondary")
+    image(options,"square",132,29,134,1,slate,"BORDER")
+    image(options,"square",394,29,134,1,slate,"BORDER")
+    text(options,270,13,120,32,"设置",gold,"GameFontNormalLarge")
+    makeControls(options,132,55)
+    button(options,210,418,240,46,"返回主菜单",function() W.showMenu() end,"secondary")
 end
 
 function W.showMenu(page)
@@ -491,9 +613,15 @@ loader:SetScript("OnEvent",function(self,event,name)
     if not W.battle(WipeLiteDB.layout) then WipeLiteDB.layout=W.sample() end
     if type(WipeLiteDB.settings)~="table" then WipeLiteDB.settings={} end
     settings=WipeLiteDB.settings
+    settings.combatNumbers=settings.combatNumbers~=false
+    local cap=settings.numberCap
+    if cap~=0 and cap~=20 and cap~=40 and cap~=80 then settings.numberCap=40 end
+    settings.performance=settings.performance==true
     if not W.setLanguage(settings.language) then W.setLanguage("auto") end
     sounds.start=openings[settings.startKit] or openings[defaultStartKit]
     settings.showMinimap=settings.showMinimap~=false
+    settings.raidSound=settings.raidSound~=false
+    settings.soundVolume=volumePercent(settings.soundVolume)
     settings.angle=(tonumber(settings.angle) or defaultAngle)%360
     SLASH_WIPELITE1="/wipel"
     SLASH_WIPELITE2="/wipelite"
@@ -504,6 +632,15 @@ loader:SetScript("OnEvent",function(self,event,name)
             if not W.setLanguage(arg) then
                 print(prefix.."/wipel lang [auto / en / ko / zh]  ("..W.language..")")
             end
+        elseif cmd=="numbers" then
+            if arg=="on" or arg=="off" then setNumbers(arg=="on")
+            elseif arg=="20" or arg=="40" or arg=="80" then setNumbers(true,tonumber(arg))
+            elseif arg=="unlimited" then setNumbers(true,0)
+            else print(prefix.."/wipel numbers [on / off / 20 / 40 / 80 / unlimited]") end
+        elseif cmd=="perf" then
+            if arg=="" then togglePerformance()
+            elseif arg=="on" or arg=="off" then setPerformance(arg=="on")
+            else print(prefix.."/wipel perf [on / off]") end
         elseif cmd=="sound" then soundCommand(arg,choice)
         elseif cmd=="minimap" then toggleButton()
         elseif cmd=="sandbox" then
