@@ -195,6 +195,7 @@ function D.start(r,effect,sound)
     local vitality=s.gamble and .85 or s.steady and 1.25 or 1
     local damage=s.gamble and 1.25 or s.steady and .90 or 1
     b.damageFactor=(1+.1*(s.power or 0))*damage
+    b.magicTaken=s.magicWardII and .70 or s.magicWard and .85 or 1
     b.numbers=nil
     b.tick,b.wave,b.result,b.effect,b.skills=0,r.wave,nil,effect,s
     b.total,b.spawned,b.killed=D.total(r.wave),0,0
@@ -593,7 +594,10 @@ local function siphon(b,u,v,p)
 end
 local function bossCast(b,u,t,v,key,p)
     u.special=true
-    announce(b,D.abilities[key][1])
+    local ability=D.abilities[key]
+    announce(b,ability[1])
+    -- Poison snapshots this reduced value for its initial hit and each tick.
+    if ability.magic then p=p*b.magicTaken end
     if key=="spin" then
         cue(b,"whirl")
         area(b,u,t,D.raidCap,p*b.spinFactor,1)
@@ -675,11 +679,11 @@ local function actEnemy(b,u,t)
     elseif id==12 and u.hits%2==0 then
         u.special=true
         cue(b,"flame")
-        area(b,u,t,3,p*.9,2)
-    elseif id==11 then shoot(b,u,v,p,3,4)
-    elseif id==12 then shoot(b,u,v,p,2)
+        area(b,u,t,3,p*.9*b.magicTaken,2)
+    elseif id==11 then shoot(b,u,v,p*b.magicTaken,3,4)
+    elseif id==12 then shoot(b,u,v,p*b.magicTaken,2)
     elseif id==13 then shoot(b,u,v,p,5)
-    elseif id==14 then shoot(b,u,v,p,3)
+    elseif id==14 then shoot(b,u,v,p*b.magicTaken,3)
     elseif id==10 then hit(b,u,preferThreat(t,t.live[t.n],now),p,1)
     else
         if id==9 and u.hp*2<u.maxhp then

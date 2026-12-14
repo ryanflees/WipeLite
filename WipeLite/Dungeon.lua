@@ -86,6 +86,10 @@ card("roots",9,"纠缠根须","每 6 秒可用愤怒缠住非首领 2 秒。",33
 card("balance",9,"自然平衡","德鲁伊的伤害和治疗提高 18%。",5176,false,3)
 card("growth",9,"强化回春术","回春术同时施加给另一名伤员。",17111,"rejuv")
 
+local beforeWardCount=#D.pool
+card("magicWard",0,"魔法屏障 I","全团受到的魔法伤害降低 15%。",604,false)
+card("magicWardII",0,"魔法屏障 II","全团魔法减伤从 15% 提高至 30%。",11426,"magicWard")
+
 -- These two mutually exclusive raid talents share a scheduled draft.
 -- Keep them outside the original random pool so saved choices replay exactly.
 local regularCount=#D.pool
@@ -145,7 +149,8 @@ local function offer(r,phase)
         enhanceOffers(r)
     elseif phase=="draft" then
         local spells,talents={},{}
-        for j=1,regularCount do
+        local count=r.wave>=r.save.wardFrom and regularCount or beforeWardCount
+        for j=1,count do
             local key=D.pool[j]
             local c=D.cards[key]
             if not r.save.missing[key] and (c.id==0 or r.count[c.id]>0) and (r.learned[key] or 0)<c.cap
@@ -202,7 +207,7 @@ end
 
 function D.new(seed,missing,zoneId)
     local zone=D.zones[zoneId or 1]
-    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
+    local r={zone=zone,classLimit=zone.classLimit,save={version=3,tradeoffsFrom=1,wardFrom=1,zone=zone.id,seed=seed,wave=1,picks={},missing=missing or unavailable()},wave=1,random=seed,offers={},
         party={},count={0,0,0,0,0,0,0,0,0},learned={},history={},rolls={},bonus={}}
     offer(r,"recruit")
     return r
@@ -271,6 +276,8 @@ function D.restore(s)
     -- older build has already dealt, including the one still on screen.
     if s.tradeoffsFrom~=nil and not valid(s.tradeoffsFrom,s.wave+1) then return end
     r.save.tradeoffsFrom=s.tradeoffsFrom or s.wave+1
+    if s.wardFrom~=nil and not valid(s.wardFrom,s.wave+1) then return end
+    r.save.wardFrom=s.wardFrom or s.wave+1
     -- Replay the old prefix with its original offers, then switch schedules
     -- exactly once. Preserve the original pick history across future reloads.
     if s.version==1 or s.legacyWave then
@@ -345,9 +352,9 @@ end
 -- The last boss inherits the lieutenant's ability in addition to its own.
 D.abilities={
     crush={"碎甲重击","重击并延缓前排"},spin={"血色旋风","横扫全团"},
-    ice={"霜冻新星","冻结多名队员"},fire={"熔岩飞溅","火雨打击六人"},
-    drain={"汲血","吸取三名队员的生命"},guard={"铁壁","获得吸收盾"},
-    bolt={"连环雷击","电击五人并延缓行动"},venom={"毒云","让五人持续失血"},
+    ice={"霜冻新星","冻结多名队员",magic=true},fire={"熔岩飞溅","火雨打击六人",magic=true},
+    drain={"汲血","吸取三名队员的生命",magic=true},guard={"铁壁","获得吸收盾"},
+    bolt={"连环雷击","电击五人并延缓行动",magic=true},venom={"毒云","让五人持续失血",magic=true},
     hunt={"暗影突袭","突袭后排"},silence={"震耳咆哮","短暂击晕至多五名远程"},
     heal={"血祭","恢复自身和受伤部下的生命"},frenzy={"战争狂热","暂时加速全体敌人"},
 }

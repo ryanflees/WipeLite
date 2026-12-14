@@ -49,7 +49,7 @@ local function tooltip(self)
     end
     for _,key in ipairs(D.pool) do
         local entry=D.cards[key]
-        if entry.id==id and run.learned[key] then
+        if entry.id==id and run.learned[key] and not (key=="magicWard" and run.learned.magicWardII) then
             local n=run.learned[key]
             GameTooltip:AddLine(iconText(entry)..L(entry.name)..(n>1 and " × "..n or "").."   "..cardTip(entry),.87,.84,.7,true)
         end
