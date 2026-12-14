@@ -1,9 +1,10 @@
 local addon,W=...
 local UI={}
 W.ui=UI
+W.title="One More Wipe : Lite"
 local path="Interface\\AddOns\\"..addon.."\\Media\\Interface.tga"
 local regions={
-    logo={0,0,896,384}, knight={389,64,131,131},
+    logo={48,79,672,222}, knight={339,117,95,95},
     fill={0,386,126,126}, rim={128,386,126,126},
     check={256,386,64,64}, circle={324,386,64,64},
     dot={392,386,4,4}, square={400,386,4,4},
@@ -31,7 +32,7 @@ function UI.window(name,w,h,top)
     window:SetPoint("CENTER")
     window:SetFrameStrata("DIALOG")
     window:SetClampedToScreen(true)
-    window:SetTitle("Wipe Lite")
+    window:SetTitle(W.title)
     window:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Map_01")
     window:EnableMouse(true)
     window:SetMovable(true)

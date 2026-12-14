@@ -1,4 +1,4 @@
-Wipe Lite
+One More Wipe : Lite
 版权、素材与第三方声明 / Copyright and third-party notices
 =========================================================
 
@@ -6,23 +6,23 @@ Wipe Lite
 
 Copyright (c) 2026 Lulucat
 
-Wipe Lite 的原创程序代码和文档适用下方 MIT 许可。复制或分发软件或其实质部分时，
+One More Wipe : Lite 的原创程序代码和文档适用下方 MIT 许可。复制或分发软件或其实质部分时，
 请保留版权声明和完整许可文本。下列美术、生成数据和第三方内容不在这项授权范围内。
 
-The MIT license below covers Wipe Lite's original program code and documentation.
+The MIT license below covers One More Wipe : Lite's original program code and documentation.
 It does not relicense the artwork, generated asset data or third-party content
 described below. Keep the copyright and license notices with copies or substantial
 portions of the software.
 
 二、品牌和游戏美术 / Branding and game artwork
 
-One More Wipe: Raid Night 标志、地下城场景和技能特效随 Wipe Lite 提供，用于
+One More Wipe 标志、地下城场景和技能特效随 One More Wipe : Lite 提供，用于
 插件内展示和本项目介绍。相关权利由各自权利人保留。单独提取、改编或用于其他
 项目时，请另行确认授权。涉及 docs/logo.png、Media/Crypt.tga、Media/Effects.tga
 以及 Media/Interface.tga 中的标志。
 
-The One More Wipe: Raid Night logo, dungeon art and effects are provided for use
-in Wipe Lite and its project presentation. Their respective owners retain their
+The One More Wipe logo, dungeon art and effects are provided for use
+in One More Wipe : Lite and its project presentation. Their respective owners retain their
 rights. No separate asset license is granted for reuse in other projects.
 
 三、SPUM Free 1.02 / Soonsoon Pixel Unit Maker

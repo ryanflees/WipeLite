@@ -1,5 +1,6 @@
 local addon,W=...
 local ui=W.ui
+local prefix="|cffffcc66"..W.title.."|r "
 local gold,cream,muted={1,.76,.31},{1,.93,.76},{.67,.74,.84}
 local midnight,navy,slate={.035,.051,.086},{.066,.101,.161},{.135,.19,.27}
 local defaultAngle=218
@@ -113,22 +114,22 @@ function W.raidSound(phase)
 end
 local function previewSound(sound)
     if not playSound(sound) then
-        print("|cffffcc66Wipe Lite|r "..sound.label.."声音未播放，请检查游戏音效设置。")
+        print(prefix..sound.label.."声音未播放，请检查游戏音效设置。")
     end
 end
 local function soundCommand(arg,choice)
     if arg=="on" or arg=="off" then
         settings.raidSound=arg=="on"
-        print("|cffffcc66Wipe Lite|r 战斗音效已"..(settings.raidSound and "开启" or "关闭"))
+        print(prefix.."战斗音效已"..(settings.raidSound and "开启" or "关闭"))
     elseif arg=="start" and choice~="" then
         local sound=openings[tonumber(choice)]
         if not sound then
-            print("|cffffcc66Wipe Lite|r /wipel sound start [8192 / 8174 / 3439 / 8212]")
+            print(prefix.."/wipel sound start [8192 / 8174 / 3439 / 8212]")
             return
         end
         settings.startKit=sound.kit
         sounds.start=sound
-        print("|cffffcc66Wipe Lite|r 已设置开场音效 · "..sound.label.." ("..sound.kit..")")
+        print(prefix.."已设置开场音效 · "..sound.label.." ("..sound.kit..")")
         previewSound(sound)
     elseif openings[tonumber(arg)] then
         previewSound(openings[tonumber(arg)])
@@ -138,7 +139,7 @@ local function soundCommand(arg,choice)
         previewSound(sounds.cast)
         C_Timer.After((W.raid.flight-W.raid.release)/10,function() previewSound(sounds.hit) end)
     else
-        print("|cffffcc66Wipe Lite|r /wipel sound [start / win / victory / defeat / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
+        print(prefix.."/wipel sound [start / win / victory / defeat / cast / hit / swing / strike / block / draw / bow / arrow / on / off]")
     end
 end
 
@@ -211,7 +212,7 @@ local function createMapButton()
     b:SetScript("OnHide",stop)
     b:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-        GameTooltip:SetText("Wipe Lite",unpack(gold))
+        GameTooltip:SetText(W.title,unpack(gold))
         GameTooltip:AddLine("左键打开或关闭    右键设置",1,1,1)
         GameTooltip:AddLine("按住左键沿小地图拖动",unpack(muted))
         GameTooltip:Show()
@@ -245,7 +246,7 @@ local function registerOptions()
         or InterfaceOptions_AddCategory) then return end
     local page=CreateFrame("Frame","WipeLiteOptionsPanel",UIParent)
     page:Hide()
-    page.name="Wipe Lite"
+    page.name=W.title
     text(page,20,14,380,40,page.name,gold,"GameFontNormalLarge","LEFT")
     makeControls(page,20,66)
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
@@ -260,6 +261,18 @@ local function star(parent,x,y,r,color)
     if r>4 then image(parent,"dot",x-2,y-2,4,4,cream,"BORDER",1) end
 end
 
+local function wordmark(parent,small)
+    local w=small and 210 or 420
+    local y=small and 32 or 26
+    local h=small and 69 or 139
+    image(parent,"logo",330-w/2,y,w,h)
+    local line=small and 42 or 78
+    local mid=y+h+(small and 13 or 20)
+    image(parent,"square",286-line,mid,line,1,slate,"BORDER")
+    image(parent,"square",374,mid,line,1,slate,"BORDER")
+    text(parent,286,mid-13,88,26,"L I T E",gold,small and "GameFontNormal" or "GameFontNormalLarge")
+end
+
 local function buildLanding(content)
     landing=place(CreateFrame("Frame",nil,content),0,0,660,486)
     for _,s in ipairs({{62,86,5},{111,124,3},{161,71,2},{204,103,4},{115,48,2},
@@ -268,7 +281,7 @@ local function buildLanding(content)
         star(landing,s[1],s[2],s[3],c)
         star(landing,660-s[1],s[2],s[3],c)
     end
-    image(landing,"logo",120,27,420,180)
+    wordmark(landing,false)
     local heroes={}
     for _,entry in ipairs({{2,79,335},{5,159,335},{1,119,397},
                            {4,552,335},{3,512,397}}) do
@@ -298,7 +311,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,"WIPE  LITE    ·    v0.5.0",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.1",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -394,7 +407,7 @@ local function buildMenu()
     buildLanding(content)
     buildSelector(content)
     options=place(CreateFrame("Frame",nil,content),0,0,660,486)
-    image(options,"logo",225,35,210,90)
+    wordmark(options,true)
     text(options,130,140,400,38,"设置",gold,"GameFontNormalLarge")
     makeControls(options,132,198)
     button(options,210,369,240,50,"返回主菜单",function() W.showMenu() end,"secondary")
@@ -459,5 +472,5 @@ loader:SetScript("OnEvent",function(self,event,name)
     end
     createMapButton()
     self:RegisterEvent("PLAYER_LOGIN")
-    print("|cffffcc66Wipe Lite|r  输入 /wipel 打开主菜单")
+    print(prefix.."输入 /wipel 打开主菜单")
 end)

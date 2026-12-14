@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/logo.png" width="460" alt="One More Wipe · Raid Night">
+  <img src="docs/logo.png" width="460" alt="One More Wipe : Lite">
 </p>
 
-<h1 align="center">Wipe Lite</h1>
+<h1 align="center">One More Wipe : Lite</h1>
 
 <p align="center">
   魔兽世界里的像素团本小游戏<br>
@@ -19,17 +19,17 @@
 
 排本、坐飞机，或是等最后一个团员上线时，不妨先自己带一团。
 
-在 **Wipe Lite** 里，你每次只做一道三选一。队伍缺治疗，要招一名牧师，还是再招一名法师，赌下一次能抽到暴风雪？队员会自动站位、施法和战斗。关掉窗口就能暂停，回来点「继续游戏」接着打。
+在 **One More Wipe : Lite** 里，你每次只做一道三选一。队伍缺治疗，要招一名牧师，还是再招一名法师，赌下一次能抽到暴风雪？队员会自动站位、施法和战斗。关掉窗口就能暂停，回来点「继续游戏」接着打。
 
-这是 *One More Wipe: Raid Night* 的轻量插件版。战斗全部发生在插件窗口内，不会控制你的魔兽角色。
+这是 *One More Wipe* 的魔兽世界插件版。战斗全部发生在插件窗口内，不会控制你的魔兽角色。
 
 ## 安装
 
-**当前版本 v0.5.0** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
+**当前版本 v0.5.1** 适配魔兽世界 `_forever_` 客户端，接口号 `16001`。其他客户端版本尚未验证。
 
 1. [下载 ZIP](https://github.com/ryanflees/WipeLite/archive/refs/heads/main.zip) 并解压。
 2. 打开 `WipeLite-main`，只把里面的 **`WipeLite` 文件夹**复制到 `_forever_/Interface/AddOns/`。
-3. 启动或重启客户端，在角色选择页的插件列表中启用 **Wipe Lite**。
+3. 启动或重启客户端，在角色选择页的插件列表中启用 **One More Wipe : Lite**。
 4. 左键点击小地图旁的骑士按钮，或在聊天框输入 **`/wipel`**。
 
 安装后，`WipeLite.toc` 应当就在插件文件夹的第一层。
@@ -99,7 +99,7 @@ _forever_/
 
 作者 [Soonsoon](https://github.com/soonsoon2) · Copyright © 2021 Soonsoon
 
-感谢 Soonsoon 公开 SPUM 免费版。Wipe Lite 的像素角色使用原版 Free 1.02 的人物部件、装备和动画制作，部分界面图形也来自该版本。SPUM 及其原始素材的权利归原作者所有。
+感谢 Soonsoon 公开 SPUM 免费版。One More Wipe : Lite 的像素角色使用原版 Free 1.02 的人物部件、装备和动画制作，部分界面图形也来自该版本。SPUM 及其原始素材的权利归原作者所有。
 
 Character art, animations and selected UI graphics are based on [SPUM Free by Soonsoon](https://github.com/soonsoon2/SPUM).
 
@@ -107,4 +107,4 @@ Character art, animations and selected UI graphics are based on [SPUM Free by So
 
 - **代码和文档**由 Lulucat 以 [MIT 许可证](LICENSE) 发布。复制或分发时请保留版权声明和许可文本。
 - **Logo、游戏美术、角色及动画数据**有各自的权利归属，不随代码采用 MIT 许可。详见 [SPUM Free 原版许可](https://github.com/soonsoon2/SPUM/blob/e8a7de44101baa56cbe1ab64d3d6a778538ee9e6/README.md#license) 和随插件分发的[素材与第三方声明](WipeLite/NOTICE.txt)。
-- **魔兽世界**的原生窗口、职业和技能图标、音效由客户端提供。Wipe Lite 是免费的非官方社区插件，与 Blizzard Entertainment 无隶属或背书关系。请遵守[魔兽世界插件开发政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)。
+- **魔兽世界**的原生窗口、职业和技能图标、音效由客户端提供。One More Wipe : Lite 是免费的非官方社区插件，与 Blizzard Entertainment 无隶属或背书关系。请遵守[魔兽世界插件开发政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)。

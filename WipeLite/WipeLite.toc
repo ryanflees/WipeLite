@@ -1,7 +1,7 @@
 ## Interface: 16001
-## Title: Wipe Lite
+## Title: One More Wipe : Lite
 ## Notes: 点击小地图按钮或输入 /wipel 打开主菜单。
-## Version: 0.5.0
+## Version: 0.5.1
 ## SavedVariables: WipeLiteDB
 Combat.lua
 SpumData.lua
