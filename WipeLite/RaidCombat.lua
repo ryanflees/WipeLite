@@ -517,6 +517,7 @@ local function actHero(b,u,t)
         if s.consecrate and now>=u.a and t.n>1 then
             u.a,u.special=now+50,true
             cue(b,"consecrate")
+            if b.effect then b.effect(u,u,"consecrate") end
             area(b,u,t,5,p*(s.sanctity and 1.6 or 1),2)
         elseif s.hammer and now>=u.b then
             u.b,u.special=now+60,true

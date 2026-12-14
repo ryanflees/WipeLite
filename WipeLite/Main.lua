@@ -449,7 +449,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.7",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.8",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -563,14 +563,14 @@ local function buildMenu()
     button(options,210,418,240,46,"返回主菜单",function() W.showMenu() end,"secondary")
 end
 
-function W.showMenu(page)
+function W.showMenu(page,zoneId)
     W.hideSandbox()
     W.hideRaid()
     if not menu then buildMenu() end
     landing:Hide(); options:Hide(); selector:Hide()
     if page=="settings" then options:Show()
     elseif page=="dungeon" then
-        selectZone(W.raid.unlockedThrough(WipeLiteDB.best))
+        selectZone(zoneId or W.raid.unlockedThrough(WipeLiteDB.best))
         selector:Show()
     else
         primaryButton.label:SetText(L(WipeLiteDB.run and "继续游戏" or "开始新游戏"))

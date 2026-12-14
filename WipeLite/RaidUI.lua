@@ -26,6 +26,7 @@ end
 local window,frame,run,battle,board,overlay,heading,subhead,number,clock,summary,remaining
 local notice,banner,boss,bossHP,bossText,action,speedButton,total,group,progress,pullLabel
 local menuButton,returnButton,status,statusText
+local folded,foldButton,foldInfo=false,nil,nil
 local boardTop,margin,gap=46,10,10
 local sideX=margin+768+gap
 local contentWidth=768+gap+204
@@ -289,6 +290,16 @@ end
 local resultX,resultY,resultW,resultH=292,76,288,42
 local returnWidth=180
 local returnInset=(resultW-returnWidth)/2
+local function finished()
+    return run.phase=="victory" or run.phase=="wipe"
+end
+local function returnFromRaid()
+    if finished() then
+        W.showMenu("dungeon",run.unlocked or run.zone.id)
+    else
+        W.showMenu()
+    end
+end
 local function showResult()
     local win=battle.result=="win"
     local side=win and battle.blue or battle.red
@@ -296,8 +307,8 @@ local function showResult()
     local occupied=false
     for i=1,side.size do
         local u=side.units[i]
-        -- On defeat the return button also occupies part of the second row.
-        if u.hp>0 and (u.row==1 or (not win and u.row==2)) then
+        -- At the end of a run the return button also occupies part of the second row.
+        if u.hp>0 and (u.row==1 or (finished() and u.row==2)) then
             local inset=u.row==1 and 0 or returnInset
             local current=D.location(u,battle.tick)
             local left,right=min(current,u.x)-32,max(current,u.x)+32
@@ -309,7 +320,7 @@ local function showResult()
         x=win and free or free-resultW
         if x<0 or x+resultW>768 then x,y=resultX,8 end
     end
-    if win then returnButton:Hide() else returnButton:Show() end
+    if finished() then returnButton:Show() else returnButton:Hide() end
     banner:SetPoint("TOPLEFT",x,-y)
     banner:Show()
 end
@@ -347,12 +358,64 @@ local function sample(self,dt)
 end
 
 local function syncUpdates()
-    local active=window:IsShown() and battle and not paused and
+    local active=window:IsShown() and not folded and battle and not paused and
         (run.phase=="battle" or run.phase=="result" or linger<10)
     local enabled=WipeLiteDB.settings.performance and battle and run.phase=="battle"
     tick=enabled and timedTick or D.tick
     if enabled then profileFrame:Show() else profileFrame:Hide() end
     window:SetScript("OnUpdate",active and (enabled and sample or update) or nil)
+end
+
+local function foldCaption()
+    foldButton.label:SetText(L(folded and "展开" or "折叠"))
+    if folded then
+        foldInfo:SetText(L(run.zone.name).."   ·   "..L("第 %d / 50 波",run.wave))
+    end
+end
+
+local function setFolded(value)
+    -- Re-anchor the draggable frame at its current top right so the same
+    -- button expands it without a mouse move, even after dragging.
+    local right,top=window:GetRight(),window:GetTop()
+    if right and top then
+        window:ClearAllPoints()
+        window:SetPoint("TOPRIGHT",UIParent,"BOTTOMLEFT",right,top)
+    end
+    folded=value
+    if folded then
+        leave()
+        memberFocus:Hide()
+        frame:Hide()
+        window:SetSize(520,64)
+        foldInfo:Show()
+    else
+        foldInfo:Hide()
+        window:SetSize(window.fullWidth,window.fullHeight)
+        frame:Show()
+    end
+    foldCaption()
+    syncUpdates()
+end
+
+local function makeFoldButton()
+    local title=CreateFrame("Frame",nil,window)
+    title:SetSize(136,20)
+    title:SetPoint("TOPRIGHT",window,"TOPRIGHT",-30,-3)
+    title:SetFrameLevel(window:GetFrameLevel()+20)
+    title:EnableMouse(false)
+    foldButton=button(title,0,0,98,20,"",function() setFolded(not folded) end)
+    foldButton.rim:SetColorTexture(.62,.42,.17)
+    foldButton.body:SetColorTexture(.19,.105,.054)
+    foldButton.label:SetTextColor(unpack(gold))
+    foldButton.label:SetFontObject("GameFontNormalSmall")
+    -- Decorative divider only. Leave the space next to the native X inert.
+    local bronze={.62,.42,.17}
+    bar(title,104,10,9,1,bronze)
+    bar(title,116,8,5,5,gold):SetRotation(math.pi/4)
+    bar(title,124,10,9,1,bronze)
+    foldInfo=text(window,60,29,420,28,"",cream)
+    foldInfo:Hide()
+    foldCaption()
 end
 
 function W.applyProfile()
@@ -364,7 +427,7 @@ end
 
 refresh=function()
     local state=run.phase
-    local done=state=="victory" or state=="wipe"
+    local done=finished()
     local result=done or state=="result"
     local picking=state=="recruit" or state=="draft" or state=="enhance"
     if picking then choices() else overlay:Hide() end
@@ -382,7 +445,7 @@ refresh=function()
         statusText:SetText(L(result and "结算已暂停" or "已暂停"))
         status:Show()
     else status:Hide() end
-    menuButton.label:SetText(L(done and "返回主菜单" or "主菜单"))
+    menuButton.label:SetText(L(done and "副本列表" or "主菜单"))
     if picking or done then action:Hide(); speedButton:Hide()
     else
         action:Show()
@@ -489,7 +552,9 @@ update=function(_,dt)
 end
 local function create()
     window,frame=ui.window("WipeLiteRaid",contentWidth+2*margin,boardTop+448+margin,36)
+    makeFoldButton()
     window:HookScript("OnHide",function()
+        if folded then setFolded(false) end
         window:SetScript("OnUpdate",nil)
         leave()
     end)
@@ -510,7 +575,7 @@ local function create()
         paused=not paused
         refresh()
     end,"primary")
-    menuButton=button(frame,sideX+102,4,102,32,"主菜单",function() W.showMenu() end)
+    menuButton=button(frame,sideX+102,4,102,32,"",returnFromRaid)
     bar(frame,margin,40,contentWidth,2,edge,"BACKGROUND",1)
     progress=bar(frame,margin,40,1,2,gold)
     board=place(CreateFrame("Frame",nil,frame),margin,boardTop,768,448)
@@ -537,7 +602,7 @@ local function create()
     ui.panel(banner,"fill",0,0,resultW,resultH,gold,"BACKGROUND")
     ui.panel(banner,"fill",2,2,resultW-4,resultH-4,ink,"BORDER")
     summary=text(banner,0,0,resultW,resultH,"",gold,large)
-    returnButton=button(banner,returnInset,resultH+10,returnWidth,42,"返回主菜单",function() W.showMenu() end,"primary")
+    returnButton=button(banner,returnInset,resultH+10,returnWidth,42,"选择地下城",returnFromRaid,"primary")
     returnButton:Hide()
     makeChoices()
     roster()
@@ -545,6 +610,7 @@ end
 function W.refreshRaidLanguage()
     if not run or not window then return end
     if WipeLiteDB.settings.performance then W.applyProfile() end
+    foldCaption()
     zoneTitle:SetText(L(run.zone.name))
     remaining.left,pullLabel.count,boss.id,notice.msg=nil,nil,nil,nil
     refresh()

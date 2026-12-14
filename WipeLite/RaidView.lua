@@ -178,12 +178,49 @@ local function snowfall(t)
     end
 end
 
+-- Consecration is a single ground decal per cast, independent of the five
+-- impact slots. Nearby casts refresh a ring instead of stacking brightness.
+local rings={}
+local function consecrate(u,tick)
+    local x,y=D.location(u,tick)
+    local slot
+    for i=1,#rings do
+        local a=rings[i]
+        if not a.start or tick-a.start>=10 then
+            slot=slot or a
+        elseif (x-a.x)^2+(y-a.y)^2<32^2 then
+            slot=a
+            break
+        end
+    end
+    if not slot then return end
+    slot.start,slot.x,slot.y=tick,x,y
+    ui.groundImage(slot.pic,"consecrate",x-88,y-48,176,96,768,448)
+    slot.pic:SetAlpha(.25)
+    slot.pic:Show()
+end
+local function ground(t)
+    for i=1,#rings do
+        local a=rings[i]
+        if a.start then
+            local age=t-a.start
+            if age>=10 then
+                a.start=nil
+                a.pic:Hide()
+            else
+                a.pic:SetAlpha(.84*min(.3+age*.7,1,(10-age)/7))
+            end
+        end
+    end
+end
+
 -- The slash art already curves to the right of its pivot. Anchor it to the
 -- attacker once per swing, even for cleaves and the chief's whirlwind.
 function D.impact(u,v,kind,projectile)
     local b=D.current
     if not b then return end
     if kind=="snow" then drop(v,b.tick); return end
+    if kind=="consecrate" then consecrate(u,b.tick); return end
     if not bursts[kind] and not u.special and (u.index+u.hits)%2==0 and b.alive>10 then return end
     if kind==1 then
         if u.swing==b.tick then return end
@@ -346,6 +383,11 @@ function D.makeScene(board)
     numberLayer=place(CreateFrame("Frame",nil,board),0,0,768,448)
     numberLayer:SetFrameLevel(board:GetFrameLevel()+11)
     D.configureNumbers()
+    for i=1,6 do
+        local pic=ui.image(board,"consecrate",0,0,176,96,nil,"BORDER",-1)
+        pic:Hide()
+        rings[i]={pic=pic}
+    end
     for i=1,D.raidCap+D.enemyCap do actors[i]=actor(board) end
     for i=1,16 do
         local pic=graphic(layer,"Effects","OVERLAY")
@@ -362,6 +404,7 @@ function D.resetView(b)
     D.current=b
     if b then b.numbers=limit>0 and floatNumber or nil end
     previousEnemies=0
+    for _,a in ipairs(rings) do a.start=nil; a.pic:Hide() end
     for _,f in ipairs(actors) do f:Hide(); f.born=nil end
     for _,a in ipairs(fx) do a.start=nil; a.target=nil; a.pic:Hide(); a.missile:Hide() end
     for _,a in ipairs(snow) do a.target=nil; a.pic:Hide() end
@@ -373,6 +416,7 @@ function D.render(b,t)
         actors[D.raidCap+i]:Hide()
     end
     previousEnemies=b.red.size
+    ground(t)
     effects(t)
     snowfall(t)
     if D.numberCount>0 then drawNumbers() end

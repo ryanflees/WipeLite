@@ -8,6 +8,7 @@ local regions={
     fill={0,386,126,126}, rim={128,386,126,126},
     check={256,386,64,64}, circle={324,386,64,64},
     dot={392,386,4,4}, square={400,386,4,4},
+    consecrate={800,16,192,192},
 }
 local white={1,1,1}
 local gold={1,.79,.39}
@@ -19,8 +20,9 @@ function UI.place(obj,x,y,w,h)
 end
 
 local function fitWindow(window)
-    window:SetScale(math.min(1,(UIParent:GetWidth()-28)/window:GetWidth(),
-        (UIParent:GetHeight()-28)/window:GetHeight()))
+    -- Keep title controls at the same scale while the raid is folded.
+    window:SetScale(math.min(1,(UIParent:GetWidth()-28)/window.fullWidth,
+        (UIParent:GetHeight()-28)/window.fullHeight))
 end
 
 -- The native frame owns the portrait, title bar, borders and close button.
@@ -28,7 +30,8 @@ end
 function UI.window(name,w,h,top)
     top=top or 50
     local window=CreateFrame("Frame",name,UIParent,"PortraitFrameTemplate")
-    window:SetSize(w+10,h+top+6)
+    window.fullWidth,window.fullHeight=w+10,h+top+6
+    window:SetSize(window.fullWidth,window.fullHeight)
     window:SetPoint("CENTER")
     window:SetFrameStrata("DIALOG")
     window:SetClampedToScreen(true)
@@ -62,6 +65,16 @@ function UI.image(parent,name,x,y,w,h,color,layer,order,alpha)
     t:SetVertexColor(unpack(color or white))
     if alpha then t:SetAlpha(alpha) end
     return t
+end
+
+-- Crop at the battlefield edges without moving the effect off its caster.
+function UI.groundImage(pic,name,x,y,w,h,boundsW,boundsH)
+    local r=regions[name]
+    local left,top=math.max(0,x),math.max(0,y)
+    local right,bottom=math.min(boundsW,x+w),math.min(boundsH,y+h)
+    UI.place(pic,left,top,right-left,bottom-top)
+    pic:SetTexCoord((r[1]+(left-x)*r[3]/w)/1024,(r[1]+(right-x)*r[3]/w)/1024,
+        (r[2]+(top-y)*r[4]/h)/512,(r[2]+(bottom-y)*r[4]/h)/512)
 end
 
 -- Preserve the ten-pixel sprite borders specified by SPUM Free's import settings.
