@@ -204,6 +204,8 @@ function D.start(r,effect,sound)
     -- From D3 onwards leave a healing window between the two specials,
     -- even when enrage shortens the boss's normal attack interval.
     local later=r.zone.id>=3
+    -- Fold the late-wave adjustment into raid damage taken, including DoTs.
+    local incoming=later and r.wave>25 and .95 or 1
     b.specialGap=later and 20 or 0
     b.rageMultiplier=later and 1.15 or 1.30
     b.spinFactor=later and .42 or .62
@@ -228,7 +230,7 @@ function D.start(r,effect,sound)
             reset(u,id,hp*vitality,power*(1+.18*rank),
                 max(1,floor(.5+c.delay/(1+.1*(s.haste or 0)))),0)
             u.shield=D.cards.guard.points*(s.guard or 0)*b.scale
-            u.armor=(1-.05*(s.resolve or 0))*(id==1 and .75*(1-.1*(s.armor or 0)) or id==6 and .78 or 1)
+            u.armor=incoming*(1-.05*(s.resolve or 0))*(id==1 and .75*(1-.1*(s.armor or 0)) or id==6 and .78 or 1)
             u.heal=base*(id==4 and 1+.25*(s.grace or 0) or 1+.18*rank)
             u.choice=(r.save.seed*101+r.wave*65537+u.index*65539)%2147483646+1
             u.spellBonus=base-c.power
@@ -301,7 +303,7 @@ local function shoot(b,u,v,amount,fx,stagger)
             u.releaseSound,u.hitSound="bow","arrow"
             cue(b,"draw")
         elseif fx==2 then
-            u.releaseSound,u.hitSound="fire","firehit"
+            u.releaseSound,u.hitSound=u.id==12 and u.special and "flame" or "fire","firehit"
         elseif u.stat and u.id==7 then
             u.releaseSound,u.hitSound=u.special and "chain" or "lightning","natureHit"
         elseif u.stat and u.id==8 then
@@ -678,8 +680,7 @@ local function actEnemy(b,u,t)
         if mend(b,u,b.red.hurt[1],p*2) then cue(b,"heal") end
     elseif id==12 and u.hits%2==0 then
         u.special=true
-        cue(b,"flame")
-        area(b,u,t,3,p*.9*b.magicTaken,2)
+        area(b,u,t,3,p*.9*b.magicTaken,2,nil,nil,shoot)
     elseif id==11 then shoot(b,u,v,p*b.magicTaken,3,4)
     elseif id==12 then shoot(b,u,v,p*b.magicTaken,2)
     elseif id==13 then shoot(b,u,v,p,5)

@@ -8,7 +8,10 @@ local red={.94,.28,.2}
 local gold={1,.72,.23}
 local actors,fx,snow,rain={},{},{},{}
 local previousEnemies=0
-local nextFx,scene=0,nil
+-- Even a synchronized pull fires at most 33 hostile missiles (D18, wave 22).
+-- Ranged enemies cannot fire again before their last impact fades.
+local generalSlots,incomingSlots=16,36
+local nextFx,nextIncoming,scene=0,0,nil
 local lengths={8,11,10,12}
 -- The lower half of Effects.tga contains the individual Pack.cs spell cells.
 local function sprite(pic,index,flip)
@@ -247,13 +250,20 @@ function D.impact(u,v,kind,projectile)
     if kind=="snow" then drop(snow,v,b.tick); return end
     if kind=="rain" then drop(rain,v,b.tick); return end
     if kind=="consecrate" then consecrate(u,b.tick); return end
-    if not bursts[kind] and not u.special and (u.index+u.hits)%2==0 and b.alive>10 then return end
+    local incoming=projectile and u.side.sign<0
+    if not incoming and not bursts[kind] and not u.special and (u.index+u.hits)%2==0 and b.alive>10 then return end
     if kind==1 then
         if u.swing==b.tick then return end
         u.swing=b.tick
     end
-    nextFx=nextFx%#fx+1
-    local a=fx[nextFx]
+    local a
+    if incoming then
+        nextIncoming=nextIncoming%incomingSlots+1
+        a=fx[generalSlots+nextIncoming]
+    else
+        nextFx=nextFx%generalSlots+1
+        a=fx[nextFx]
+    end
     a.kind,a.face=kind,u.side.sign
     a.start=b.tick+(projectile and D.flight or kind==1 and 1 or 0)
     a.pic:Hide(); a.missile:Hide()
@@ -416,7 +426,7 @@ function D.makeScene(board)
         rings[i]={pic=pic}
     end
     for i=1,D.raidCap+D.enemyCap do actors[i]=actor(board) end
-    for i=1,16 do
+    for i=1,generalSlots+incomingSlots do
         local pic=graphic(layer,"Effects","OVERLAY")
         pic:SetSize(48,48)
         local missile=graphic(layer,"Effects","ARTWORK")
