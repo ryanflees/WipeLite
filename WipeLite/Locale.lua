@@ -12,6 +12,8 @@ end
 add("左键打开或关闭    右键设置", "Left-click to toggle • Right-click for settings", "왼쪽 클릭으로 열기/닫기 · 오른쪽 클릭으로 설정")
 add("按住左键沿小地图拖动", "Drag to move around the minimap", "왼쪽 버튼으로 끌어 위치 이동")
 add("显示小地图按钮", "Show minimap button", "미니맵 버튼 표시")
+add("通关后向公会通报", "Announce clears in guild chat", "던전 클리어 시 길드 채팅에 알리기")
+add("我打通了 D%02d「%s」的全部 50 波！", "I cleared all 50 waves of D%02d (%s)!", "D%02d %s의 50개 웨이브를 모두 클리어했습니다!")
 add("战斗音效", "Combat sounds", "전투 효과음")
 add("战斗数字", "Combat text", "전투 숫자")
 add("同屏上限", "Limit", "표시 한도")

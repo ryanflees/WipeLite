@@ -544,6 +544,14 @@ enter=function()
     end
     refresh()
 end
+local function announceClear(zone)
+    if not IsInGuild or not IsInGuild() then return end
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then return end
+    local send=C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
+    if send then
+        send("["..W.title.."] "..L("我打通了 D%02d「%s」的全部 50 波！",zone.id,L(zone.name)),"GUILD")
+    end
+end
 update=function(_,dt)
     if D.numberCount>0 then D.numberTime=D.numberTime+dt end
     -- Play out the last swing, hit and death without advancing the simulation.
@@ -579,6 +587,10 @@ update=function(_,dt)
             if battle.result=="wipe" or run.wave==50 then
                 run.phase=battle.result=="wipe" and "wipe" or "victory"
                 WipeLiteDB.run=nil
+                -- Only on the transition, never on a redraw or a saved record.
+                if run.phase=="victory" and WipeLiteDB.settings.guildAnnounce then
+                    pcall(announceClear,run.zone)
+                end
             else
                 run.phase="result"
                 delay=1.65

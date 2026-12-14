@@ -6,7 +6,7 @@ local midnight,navy,slate={.035,.051,.086},{.066,.101,.161},{.135,.19,.27}
 local defaultAngle=218
 local menu,landing,options,mapButton,settings
 local selector,primaryButton,newRun,confirm,startButton
-local checks,soundRows={},{}
+local checks,guildChecks,soundRows={},{},{}
 local playWithVolume=C_Sound and C_Sound.PlaySound
 local place,text,image,button=ui.place,ui.text,ui.image,ui.button
 
@@ -216,6 +216,9 @@ local function applySettings()
     for _,check in ipairs(checks) do
         if settings.showMinimap then check:Show() else check:Hide() end
     end
+    for _,check in ipairs(guildChecks) do
+        if settings.guildAnnounce then check:Show() else check:Hide() end
+    end
     if mapButton then
         if settings.showMinimap then
             positionButton()
@@ -380,10 +383,22 @@ local function makeControls(parent,x,y)
         settings.angle=defaultAngle
         positionButton()
     end)
-    text(parent,x,y+54,396,22,"左键打开主菜单，右键打开设置。拖动可调整按钮位置。",muted,nil,"LEFT")
-    text(parent,x,y+76,396,22,"隐藏按钮后，输入 |cffffce65/wipel settings|r 可重新开启。",muted,nil,"LEFT")
-    makeSoundControls(parent,x,y+106)
-    local numberY=y+(playWithVolume and 202 or 170)
+    row:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:SetText(L("显示小地图按钮"),unpack(gold))
+        GameTooltip:AddLine(L("左键打开主菜单，右键打开设置。拖动可调整按钮位置。"),1,1,1)
+        GameTooltip:AddLine(L("隐藏按钮后，输入 |cffffce65/wipel settings|r 可重新开启。"),unpack(muted))
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    local guild=toggleRow(parent,x,y+58,"通关后向公会通报",function()
+        settings.guildAnnounce=not settings.guildAnnounce
+        applySettings()
+    end)
+    guild.label:SetWidth(328)
+    guildChecks[#guildChecks+1]=guild.check
+    makeSoundControls(parent,x,y+116)
+    local numberY=y+(playWithVolume and 212 or 180)
     makeCombatControls(parent,x,numberY)
     local languageY=numberY+102
     text(parent,x,languageY,82,36,"语言",cream,nil,"LEFT")
@@ -463,7 +478,7 @@ local function buildLanding(content)
     startButton=button(landing,210,276,240,44,"开始新游戏",startGame,"secondary")
     button(landing,210,328,240,44,"设置",function() W.showMenu("settings") end,"secondary")
     button(landing,210,380,240,44,"关闭",function() menu:Hide() end,"secondary")
-    text(landing,200,436,260,22,W.title.."    ·    v0.5.17",muted,"GameFontNormalSmall")
+    text(landing,200,436,260,22,W.title.."    ·    v0.5.18",muted,"GameFontNormalSmall")
     image(landing,"square",124,446,116,1,slate,"BORDER")
     image(landing,"square",420,446,116,1,slate,"BORDER")
 end
@@ -636,6 +651,7 @@ loader:SetScript("OnEvent",function(self,event,name)
     if not W.setLanguage(settings.language) then W.setLanguage("auto") end
     sounds.start=openings[settings.startKit] or openings[defaultStartKit]
     settings.showMinimap=settings.showMinimap~=false
+    settings.guildAnnounce=settings.guildAnnounce~=false
     settings.raidSound=settings.raidSound~=false
     settings.soundVolume=volumePercent(settings.soundVolume)
     settings.angle=(tonumber(settings.angle) or defaultAngle)%360

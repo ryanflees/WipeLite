@@ -38,7 +38,7 @@ This is the World of Warcraft add-on edition of *One More Wipe*. All battles hap
 
 ## Installation
 
-**Version v0.5.17** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
+**Version v0.5.18** targets the WoW `_forever_` client, interface version `16001`. Other client versions are unverified.
 
 **Game language** follows your WoW client by default. Korean clients use Korean, Chinese clients use Simplified Chinese, and all others use English. To switch at any time, open **Settings → Language**. Your choice is saved and takes effect immediately.
 
@@ -118,6 +118,8 @@ The dungeon preview shows a stat multiplier. An unmodified Frostbolt against a t
 **Characters on the same WoW account share unlocks, best waves and one active run on this installation.** Switch characters and choose **Continue** to pick up where you left off. If you log out or reload during combat, the current wave restarts. Starting a new run asks for confirmation before replacing your save.
 
 You can finish an older save in a locked dungeon. Previous clears still count once you clear the preceding dungeons.
+
+**Guild chat announcements are on by default.** Each time you beat wave 50, the add-on posts the dungeon number and name once in guild chat, in your selected language. It skips the message if you have no guild or chat is restricted. Turn off **Settings → Announce clears in guild chat** to disable it for all characters on this account.
 
 Settings lets you preview combat sounds and adjust their volume on supported clients. Damage and healing share a default limit of 40 visible numbers. Extra numbers are skipped without affecting combat or totals. Performance tracking starts off. During battle it shows FPS, simulation and UI time per frame, peak update time and the current number count.
 
