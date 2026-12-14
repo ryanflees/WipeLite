@@ -93,8 +93,11 @@ card("magicWardII",0,"魔法屏障 II","全团魔法减伤从 15% 提高至 30%�
 -- These two mutually exclusive raid talents share a scheduled draft.
 -- Keep them outside the original random pool so saved choices replay exactly.
 local regularCount=#D.pool
-card("gamble",0,"孤注一掷","全团伤害 +25%，最大生命 −15%。与稳扎稳打互斥。",1719,false,1)
-card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。与孤注一掷互斥。",71,false,1)
+-- Berserker Rage and Shieldsworn. Use the same native icons if spell data is unavailable.
+card("gamble",0,"孤注一掷","全团伤害 +25%，最大生命 −15%。与稳扎稳打互斥。",18499,false,1)
+D.cards.gamble.fallback="Spell_Nature_AncestralGuardian"
+card("steady",0,"稳扎稳打","全团最大生命 +25%，伤害 −10%。与孤注一掷互斥。",1328544,false,1)
+D.cards.steady.fallback="Spell_Holy_GreaterBlessingOfSanctuary"
 
 -- Stable offers across reloads. Only player choices and the wave need saving.
 local function draw(r,n)

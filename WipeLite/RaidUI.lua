@@ -17,7 +17,7 @@ local function iconFor(item)
         end
     end
     local spec=D.classes[item.id]
-    local fallback=spec and (spec.fallback or W.roster[item.id].icon)
+    local fallback=item.fallback or spec and (spec.fallback or W.roster[item.id].icon)
     return "Interface\\Icons\\"..(fallback or "INV_Misc_Book_09")
 end
 local function iconText(item)
